@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="${editingUser != null ? '编辑管理员' : '新增管理员'} + ' - Q-ITOffer'">管理员表单 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title" th:text="${editingUser != null ? '编辑管理员' : '新增管理员'}">管理员表单</div>
+        <div class="card" style="max-width:620px;">
+            <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+            <form th:if="${editingUser != null}" th:action="@{/admin/user/update}" method="post" class="form-horizontal" onsubmit="return validateEditForm()">
+                <input type="hidden" name="userId" th:value="${editingUser.userId}">
+                <div class="form-row"><label class="form-label">登录名称</label><input type="text" name="userLogname" th:value="${editingUser.userLogname}" class="form-control" required placeholder="请输入登录名称"></div>
+                <div class="form-row required"><label class="form-label">真实姓名</label><input type="text" name="userRealname" th:value="${editingUser.userRealname}" class="form-control" required placeholder="请输入真实姓名"></div>
+                <div class="form-row required"><label class="form-label">邮箱</label><input type="email" name="userEmail" th:value="${editingUser.userEmail}" class="form-control" required placeholder="请输入邮箱"></div>
+                <div class="form-row required"><label class="form-label">用户角色</label><select name="userRole" class="form-control"><option value="2" th:selected="${editingUser.userRole == 2}">企业管理员</option><option value="0" th:selected="${editingUser.userRole == 0}">系统管理员</option><option value="1" th:selected="${editingUser.userRole == 1}">用户</option></select></div>
+                <div class="form-row required"><label class="form-label">用户状态</label><div class="form-radio-group"><label class="radio-item"><input type="radio" name="userState" value="0" th:checked="${editingUser.userState == null || editingUser.userState == 0}"><span class="radio-dot"></span> 启用</label><label class="radio-item"><input type="radio" name="userState" value="1" th:checked="${editingUser.userState == 1}"><span class="radio-dot"></span> 禁用</label></div></div>
+                <div class="form-submit"><button type="submit" class="btn btn-primary btn-submit">修改</button></div>
+            </form>
+            <form th:unless="${editingUser != null}" th:action="@{/admin/user/save}" method="post" class="form-horizontal" onsubmit="return validateAddForm()">
+                <div class="form-row required"><label class="form-label">登录名称</label><input type="text" name="userLogname" th:value="${userLogname}" class="form-control" required placeholder="请输入登录名称"></div>
+                <div class="form-row required"><label class="form-label">登录密码</label><input type="password" name="userPwd" class="form-control" required placeholder="请输入密码"></div>
+                <div class="form-row required"><label class="form-label">真实姓名</label><input type="text" name="userRealname" th:value="${userRealname}" class="form-control" required placeholder="请输入真实姓名"></div>
+                <div class="form-row required"><label class="form-label">邮箱</label><input type="email" name="userEmail" th:value="${userEmail}" class="form-control" required placeholder="请输入邮箱"></div>
+                <div class="form-row required"><label class="form-label">用户角色</label><select name="userRole" class="form-control"><option value="2" th:selected="${userRole == 2}">企业管理员</option><option value="0" th:selected="${userRole == null || userRole == 0}">系统管理员</option><option value="1" th:selected="${userRole == 1}">用户</option></select></div>
+                <div class="form-row required"><label class="form-label">用户状态</label><div class="form-radio-group"><label class="radio-item"><input type="radio" name="userState" value="0" checked><span class="radio-dot"></span> 启用</label><label class="radio-item"><input type="radio" name="userState" value="1"><span class="radio-dot"></span> 禁用</label></div></div>
+                <div class="form-submit"><button type="submit" class="btn btn-primary btn-submit">新增</button></div>
+            </form>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+    function validateEditForm() { var email = document.querySelector('input[name="userEmail"]'); if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { alert('邮箱格式不正确，请重新输入！'); email.focus(); return false; } alert('修改成功！'); return true; }
+    function validateAddForm() { var email = document.querySelector('input[name="userEmail"]'); if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { alert('邮箱格式不正确，请重新输入！'); email.focus(); return false; } return true; }
+</script>
+</body></html>

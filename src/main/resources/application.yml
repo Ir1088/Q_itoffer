@@ -1,0 +1,13 @@
+spring:
+  profiles:
+    active: dev
+
+admin:
+  profile:
+    password-placeholder: "********"
+
+resume:
+  ai:
+    endpoint: https://api.deepseek.com/chat/completions
+    api-key: sk-5610373c59e1460485d3201f5190ed9e
+    model: deepseek-v4-pro

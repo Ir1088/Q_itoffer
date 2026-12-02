@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>在线用户 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+    <style>
+        .self-row td{background:rgba(139,92,246,.1)}
+        .self-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:rgba(139,92,246,.18);color:#a78bfa;margin-left:6px}
+    </style>
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">在线用户管理</div>
+        <div class="card">
+            <div class="toolbar">
+                <div class="card-title" style="margin:0;" th:if="${onlineUsers != null}">当前在线用户：<strong th:text="${onlineUsers.size()}" style="color:#a78bfa;">0</strong> 人</div>
+                <a th:href="@{/admin/online}" class="btn btn-outline btn-sm">刷新列表</a>
+            </div>
+            <table>
+                <thead><tr><th>用户ID</th><th>用户登陆名</th><th>用户真实姓名</th><th>用户角色</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="onlineUser : ${onlineUsers}" th:class="${onlineUser.sessionId == currentSessionId ? 'self-row' : ''}">
+                        <td th:text="${onlineUser.userId}">1</td>
+                        <td><span th:text="${onlineUser.username}">admin</span><span th:if="${onlineUser.sessionId == currentSessionId}" class="self-tag">当前</span></td>
+                        <td th:text="${onlineUser.userRealname}">管理员</td>
+                        <td th:text="${onlineUser.roleName}">系统管理员</td>
+                        <td><a th:href="@{/admin/online/kick(sessionId=${onlineUser.sessionId})}" class="btn btn-primary btn-sm" onclick="return confirm('确定要强制下线该用户吗？')">强制下线</a></td>
+                    </tr>
+                    <tr th:if="${onlineUsers == null || onlineUsers.isEmpty()}"><td colspan="5" style="text-align:center;color:#95a5a6;padding:40px;">当前没有在线用户</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body></html>

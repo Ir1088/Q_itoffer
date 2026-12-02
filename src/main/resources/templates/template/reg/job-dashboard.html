@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>求职数据 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-12')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page job-dashboard-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a class="active" th:href="@{/applicant/job-dashboard}">求职数据</a><a th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side"><a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a><div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div><nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link active" th:href="@{/applicant/job-dashboard}"><i>↗</i><span>求职数据</span></a><a class="nav-link" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><a class="nav-link" th:href="@{/applicant/greeting-templates}"><i>✎</i><span>附言模板</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav><div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div></aside>
+    <div class="app-main"><main class="workspace">
+        <section class="page-head applicant-status-head filter-plan-head"><div><h1>求职数据</h1><p>按投递记录、职位城市、岗位方向和批量任务结果生成。</p></div></section>
+        <section class="dashboard-stat-grid">
+            <article><small>今日投递</small><b th:text="${dashboard.todayApplyCount}">0</b></article>
+            <article><small>累计投递</small><b th:text="${dashboard.totalApplyCount}">0</b></article>
+            <article><small>待处理</small><b th:text="${dashboard.pendingCount}">0</b></article>
+            <article><small>已查看</small><b th:text="${dashboard.viewedCount}">0</b></article>
+            <article><small>面试邀请</small><b th:text="${dashboard.interviewInviteCount}">0</b></article>
+            <article><small>已拒绝</small><b th:text="${dashboard.rejectedCount}">0</b></article>
+            <article><small>批量成功率</small><b th:text="${dashboard.batchSuccessRate + '%'}">0%</b></article>
+        </section>
+        <section class="dashboard-grid">
+            <article class="dashboard-card wide"><h2>最近七日投递趋势</h2><div class="trend-bars"><div th:each="point:${dashboard.sevenDayTrend}"><span th:style="${'height:' + point.percent + '%'}"></span><b th:text="${point.value}">0</b><small th:text="${point.label}">07-28</small></div></div></article>
+            <article class="dashboard-card"><h2>职位类别分布</h2><div class="dashboard-bars"><div th:each="point:${dashboard.categoryDistribution}"><label><span th:text="${point.label}">类别</span><b th:text="${point.value}">0</b></label><i><em th:style="${'width:' + point.percent + '%'}"></em></i></div><p th:if="${#lists.isEmpty(dashboard.categoryDistribution)}">暂无数据</p></div></article>
+            <article class="dashboard-card"><h2>城市分布</h2><div class="dashboard-bars"><div th:each="point:${dashboard.cityDistribution}"><label><span th:text="${point.label}">城市</span><b th:text="${point.value}">0</b></label><i><em th:style="${'width:' + point.percent + '%'}"></em></i></div><p th:if="${#lists.isEmpty(dashboard.cityDistribution)}">暂无数据</p></div></article>
+            <article class="dashboard-card wide"><h2>被筛选/跳过原因分布</h2><div class="dashboard-bars"><div th:each="point:${dashboard.filteredReasonDistribution}"><label><span th:text="${point.label}">原因</span><b th:text="${point.value}">0</b></label><i><em th:style="${'width:' + point.percent + '%'}"></em></i></div><p th:if="${#lists.isEmpty(dashboard.filteredReasonDistribution)}">暂无批量任务跳过或失败原因</p></div></article>
+        </section>
+    </main></div>
+</div>
+</body>
+</html>

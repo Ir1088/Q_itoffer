@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>招聘流程 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-recruitment-pipeline')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content recruitment-page">
+        <div class="page-title">招聘流程看板</div>
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+        <section class="recruitment-hero">
+            <div>
+                <h1>候选人招聘流程</h1>
+                <p>统一查看企业职位下的申请、筛选、面试、Offer 和录用进度。</p>
+            </div>
+            <a class="btn btn-secondary" th:href="@{/admin/recruitment/dashboard}">查看招聘概览</a>
+        </section>
+
+        <section class="card recruitment-toolbar-card">
+            <form class="search-bar" th:action="@{/admin/recruitment/pipeline}" method="get">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索候选人、邮箱、职位或企业...">
+                <button class="btn btn-primary" type="submit">搜索</button>
+                <a class="btn btn-ghost" th:href="@{/admin/recruitment/pipeline}">清除</a>
+            </form>
+            <span class="recruitment-total"><b th:text="${pipeline.totalCount}">0</b> 个候选人</span>
+        </section>
+
+        <section class="pipeline-board" aria-label="招聘流程看板">
+            <article class="pipeline-column" th:each="column:${pipeline.columns}">
+                <header>
+                    <b th:text="${column.stage.label}">阶段</b>
+                    <span th:text="${#lists.size(column.cards)}">0</span>
+                </header>
+                <div class="pipeline-card-list">
+                    <a class="pipeline-card"
+                       th:each="card:${column.cards}"
+                       th:href="@{/admin/recruitment/candidate(applyId=${card.applyId})}">
+                        <div class="pipeline-card-head">
+                            <strong th:text="${card.applicantName}">候选人</strong>
+                            <span th:text="${card.stage.label}">已投递</span>
+                        </div>
+                        <p th:text="${card.jobName}">职位名称</p>
+                        <small th:text="${card.applicantEmail}">email@test.com</small>
+                        <div class="pipeline-card-meta">
+                            <em th:text="${card.educationSchool ?: '学校未填'}">学校</em>
+                            <em th:text="${card.educationMajor ?: '专业未填'}">专业</em>
+                        </div>
+                        <time th:if="${card.applyDate != null}" th:text="${#dates.format(card.applyDate, 'MM-dd HH:mm')}">07-28 10:00</time>
+                    </a>
+                    <div class="pipeline-empty" th:if="${#lists.isEmpty(column.cards)}">暂无候选人</div>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body>
+</html>

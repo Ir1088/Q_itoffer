@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>用户管理 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/icon-sprite :: action-icons}"></th:block>
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">用户管理</div>
+        <div class="card">
+            <div class="toolbar">
+                <form class="search-bar" th:action="@{/admin/user/list}" method="get">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索用户名或姓名...">
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                </form>
+                <a th:href="@{/admin/user/add}" class="btn btn-primary">＋ 新增管理员</a>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>邮箱</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="user : ${page.records}">
+                        <td th:text="${user.userId}">1</td>
+                        <td th:text="${user.userLogname}">admin</td>
+                        <td th:text="${user.userRealname}">管理员</td>
+                        <td th:text="${user.userEmail}">admin@test.com</td>
+                        <td><span class="tag tag-blue" th:if="${user.userRole == 0}">系统管理员</span><span class="tag tag-gray" th:if="${user.userRole == 1}">用户</span></td>
+                        <td><span class="tag tag-green" th:if="${user.userState == 0}">正常</span><span class="tag tag-red" th:if="${user.userState == 1}">禁用</span></td>
+                        <td><div class="admin-row-actions">
+                            <a th:href="@{/admin/user/edit(userId=${user.userId})}" class="admin-action-btn admin-action-edit" title="编辑" aria-label="编辑" data-tooltip="编辑"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-edit"></use></svg></a>
+                            <form th:action="@{/admin/user/toggleState}" method="post" data-action-form><input type="hidden" name="userId" th:value="${user.userId}"><input type="hidden" name="state" th:value="${user.userState == 0 ? 1 : 0}"><button type="submit" class="admin-action-btn" th:classappend="${user.userState == 0 ? ' admin-action-reject' : ' admin-action-approve'}" th:title="${user.userState == 0 ? '禁用账号' : '启用账号'}" th:attr="aria-label=${user.userState == 0 ? '禁用账号' : '启用账号'},data-tooltip=${user.userState == 0 ? '禁用账号' : '启用账号'}"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-power"></use></svg></button></form>
+                            <form th:action="@{/admin/user/delete}" method="post" data-action-form data-confirm="确定要删除该用户吗？"><input type="hidden" name="userId" th:value="${user.userId}"><button type="submit" class="admin-action-btn admin-action-delete" title="删除" aria-label="删除" data-tooltip="删除"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-trash"></use></svg></button></form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${page.records == null || page.records.isEmpty()}"><td colspan="7" style="text-align:center;color:#95a5a6;padding:40px;">暂无数据</td></tr>
+                </tbody>
+            </table>
+            <div th:if="${page.pages > 1}" class="pagination">
+                <a th:if="${page.current > 1}" th:href="@{/admin/user/list(keyword=${keyword}, page=${page.current - 1})}">上一页</a>
+                <span th:if="${page.current <= 1}" class="disabled">上一页</span>
+                <th:block th:each="i : ${#numbers.sequence(1, page.pages)}"><a th:if="${i >= page.current - 2 && i <= page.current + 2}" th:href="@{/admin/user/list(keyword=${keyword}, page=${i})}" th:class="${i == page.current ? 'active' : ''}" th:text="${i}">1</a></th:block>
+                <a th:if="${page.current < page.pages}" th:href="@{/admin/user/list(keyword=${keyword}, page=${page.current + 1})}">下一页</a>
+                <span th:if="${page.current >= page.pages}" class="disabled">下一页</span>
+            </div>
+            <div class="page-info" th:if="${page.total > 0}">共 <span th:text="${page.total}">0</span> 条记录，第 <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页</div>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+document.querySelectorAll('[data-action-form]').forEach(function(form){form.addEventListener('submit',function(event){var message=form.dataset.confirm;if(message&&!confirm(message)){event.preventDefault();return}if(form.dataset.submitting==='true'){event.preventDefault();return}form.dataset.submitting='true';form.querySelectorAll('button').forEach(function(button){button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true')})})});
+</script>
+</body></html>

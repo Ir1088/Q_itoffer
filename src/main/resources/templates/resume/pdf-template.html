@@ -1,0 +1,76 @@
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${resume.realname + '-个人简历'}">个人简历</title>
+    <style th:utext="${pdfCss}"></style>
+</head>
+<body>
+<main class="resume-pdf">
+    <header class="pdf-head">
+        <div>
+            <h1 th:text="${resume.realname}">姓名</h1>
+            <p th:if="${!#strings.isEmpty(resume.headline)}" th:text="${resume.headline}">求职意向</p>
+        </div>
+        <img class="pdf-avatar" th:if="${!#strings.isEmpty(resume.avatarDataUri)}" th:src="${resume.avatarDataUri}" alt="头像" />
+    </header>
+
+    <div class="pdf-contact">
+        <span th:if="${!#strings.isEmpty(resume.telephone)}" th:text="${resume.telephone}">电话</span>
+        <span th:if="${!#strings.isEmpty(resume.email)}" th:text="${resume.email}">邮箱</span>
+        <span th:if="${!#strings.isEmpty(resume.currentLoc)}" th:text="${resume.currentLoc}">现居地</span>
+        <span th:if="${!#strings.isEmpty(resume.gender)}" th:text="${resume.gender}">性别</span>
+        <span th:if="${!#strings.isEmpty(resume.educationLevel)}" th:text="${resume.educationLevel}">学历</span>
+    </div>
+
+    <section class="pdf-section" th:if="${!#lists.isEmpty(resume.personalAdvantage)}">
+        <h2>个人优势</h2>
+        <p th:each="line:${resume.personalAdvantage}" th:text="${line}">优势内容</p>
+    </section>
+
+    <section class="pdf-section" th:if="${!#strings.isEmpty(resume.education.school) || !#strings.isEmpty(resume.education.major)}">
+        <h2>教育背景</h2>
+        <div class="pdf-item">
+            <div class="pdf-item-title">
+                <strong th:text="${resume.education.school}">毕业院校</strong>
+                <span th:if="${!#strings.isEmpty(resume.education.period)}" th:text="${resume.education.period}">起止时间</span>
+            </div>
+            <p th:if="${!#strings.isEmpty(resume.education.summary)}" th:text="${resume.education.summary}">专业 / 学历</p>
+        </div>
+    </section>
+
+    <section class="pdf-section" th:if="${!#lists.isEmpty(resume.jobExperience)}">
+        <h2>实习或工作经历</h2>
+        <ul>
+            <li th:each="line:${resume.jobExperience}" th:text="${line}">经历内容</li>
+        </ul>
+    </section>
+
+    <section class="pdf-section" th:if="${!#lists.isEmpty(resume.projectExperience)}">
+        <h2>项目经历</h2>
+        <ul>
+            <li th:each="line:${resume.projectExperience}" th:text="${line}">项目内容</li>
+        </ul>
+    </section>
+
+    <section class="pdf-section" th:if="${!#lists.isEmpty(resume.campusExperience)}">
+        <h2>校园经历</h2>
+        <ul>
+            <li th:each="line:${resume.campusExperience}" th:text="${line}">校园经历</li>
+        </ul>
+    </section>
+
+    <section class="pdf-section" th:if="${!#lists.isEmpty(resume.skills) || !#lists.isEmpty(resume.certificates) || !#lists.isEmpty(resume.trainingExperience)}">
+        <h2>技能证书</h2>
+        <ul th:if="${!#lists.isEmpty(resume.skills)}">
+            <li th:each="line:${resume.skills}" th:text="${line}">技能</li>
+        </ul>
+        <ul th:if="${!#lists.isEmpty(resume.certificates)}">
+            <li th:each="line:${resume.certificates}" th:text="${line}">证书</li>
+        </ul>
+        <ul th:if="${!#lists.isEmpty(resume.trainingExperience)}">
+            <li th:each="line:${resume.trainingExperience}" th:text="${line}">培训经历</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

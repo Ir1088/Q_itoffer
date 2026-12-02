@@ -1,0 +1,8 @@
+<header class="topbar" th:fragment="topbar">
+    <div><b th:text="${breadcrumbTitle}"></b><span class="crumb" th:text="${' / ' + breadcrumbSubtitle}"></span></div>
+    <div class="user-box">
+        <div class="avatar" th:text="${displayInitial}"></div>
+        <div><strong th:text="${displayName}"></strong><small th:text="${roleName}"></small></div>
+        <a th:href="@{/admin/logout}" rel="nofollow">退出</a>
+    </div>
+</header>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>简历详情 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+    <style>
+        .detail-section{margin-bottom:24px}
+        .detail-section h3{font-size:17px;color:var(--color-brand-deep);border-bottom:2px solid var(--color-primary);padding-bottom:8px;margin-bottom:16px}
+        .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+        .detail-item{display:flex;padding:8px 0}
+        .detail-item .label{width:90px;color:var(--color-text-secondary);font-size:14px;font-weight:700;flex-shrink:0}
+        .detail-item .value{color:var(--color-text-primary);font-size:14px;font-weight:700}
+        .project-card{background:var(--color-surface-muted);border:1px solid var(--color-border);border-radius:8px;padding:16px;margin-bottom:12px}
+        .project-card h4{font-size:15px;color:var(--color-text-primary);margin-bottom:4px}
+        .project-card .meta{font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+        .project-card .desc{font-size:14px;color:var(--color-text-primary);line-height:1.6}
+        .back-link{margin-bottom:16px}
+        .back-link a{color:var(--color-brand-deep);text-decoration:none;font-size:14px;font-weight:800}
+        .back-link a:hover{text-decoration:underline;text-underline-offset:4px}
+        .avatar-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--color-border)}
+    </style>
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">简历详情</div>
+        <div class="back-link"><a th:href="@{/admin/resume/list}">&larr; 返回简历列表</a></div>
+        <div class="card">
+            <div class="detail-section"><h3>基本信息</h3>
+                <div style="display:flex;gap:24px;align-items:flex-start;">
+                    <img class="avatar-preview" th:src="${resume.headShot != null ? '/applicant/avatar/' + resume.headShot : '/portal/images/company-default.svg'}" alt="头像">
+                    <div class="detail-grid" style="flex:1;">
+                        <div class="detail-item"><span class="label">姓名：</span><span class="value" th:text="${resume.realname}">-</span></div>
+                        <div class="detail-item"><span class="label">性别：</span><span class="value" th:text="${resume.gender}">-</span></div>
+                        <div class="detail-item"><span class="label">生日：</span><span class="value" th:text="${#dates.format(resume.birthday, 'yyyy-MM-dd')}">-</span></div>
+                        <div class="detail-item"><span class="label">电话：</span><span class="value" th:text="${resume.telephone}">-</span></div>
+                        <div class="detail-item"><span class="label">邮箱：</span><span class="value" th:text="${resume.email}">-</span></div>
+                        <div class="detail-item"><span class="label">所在地：</span><span class="value" th:text="${resume.currentLoc}">-</span></div>
+                        <div class="detail-item"><span class="label">户籍地：</span><span class="value" th:text="${resume.residentLoc}">-</span></div>
+                        <div class="detail-item"><span class="label">注册邮箱：</span><span class="value" th:text="${applicant?.applicantEmail}">-</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-section"><h3>求职意向</h3>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="label">期望岗位：</span><span class="value" th:text="${resume.jobIntension}">-</span></div>
+                    <div class="detail-item"><span class="label">工作经验：</span><span class="value" th:text="${resume.jobExperience}">-</span></div>
+                    <div class="detail-item"><span class="label">职业分类：</span><span class="value" th:text="${resume.careerCategory}">-</span></div>
+                </div>
+            </div>
+            <div class="detail-section"><h3>教育经历</h3>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="label">毕业院校：</span><span class="value" th:text="${resume.educationSchool}">-</span></div>
+                    <div class="detail-item"><span class="label">学历：</span><span class="value" th:text="${resume.educationLevel}">-</span></div>
+                    <div class="detail-item"><span class="label">专业：</span><span class="value" th:text="${resume.educationMajor}">-</span></div>
+                    <div class="detail-item"><span class="label">起止时间：</span><span class="value"><span th:text="${#dates.format(resume.educationStart, 'yyyy-MM')}">-</span> ~ <span th:text="${#dates.format(resume.educationEnd, 'yyyy-MM')}">-</span></span></div>
+                </div>
+            </div>
+            <div class="detail-section" th:if="${!#lists.isEmpty(projects)}"><h3>项目经验</h3>
+                <div class="project-card" th:each="proj : ${projects}"><h4 th:text="${proj.projectName}">项目名称</h4><div class="meta"><span th:text="${proj.jobTitle}">职位</span> | <span th:text="${proj.projectPeriod}">时间</span></div><div class="desc" th:text="${proj.jobDesc}">项目描述</div></div>
+            </div>
+            <div class="detail-section" th:if="${resume.resumeAttachment != null && !resume.resumeAttachment.isEmpty()}"><h3>简历附件</h3>
+                <p><a th:href="@{/applicant/resume/attachment}" style="color:#a78bfa;"><span th:text="${resume.attachmentOriginalName != null ? resume.attachmentOriginalName : '附件下载'}">附件</span></a></p>
+            </div>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body></html>

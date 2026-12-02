@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>企业人才库 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260729-talent-pool')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content talent-pool-page">
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+
+        <section class="talent-hero">
+            <div>
+                <p class="eyebrow">Talent Pool</p>
+                <h1>企业人才库</h1>
+                <p>沉淀已投递候选人，按标签、阶段、学历和职位匹配度快速筛选。</p>
+            </div>
+            <a class="btn btn-secondary" th:href="@{/admin/recruitment/pipeline}">返回招聘流程</a>
+        </section>
+
+        <section class="talent-shell">
+            <aside class="talent-side card">
+                <div class="talent-side-head">
+                    <h2>人才分组</h2>
+                    <a th:classappend="${search.poolId == null ? 'active' : ''}" th:href="@{/admin/talent-pools}">全部候选人</a>
+                </div>
+                <div class="talent-pool-list">
+                    <article th:each="pool:${pools}" th:classappend="${search.poolId == pool.id ? 'active' : ''}">
+                        <a th:href="@{/admin/talent-pools(poolId=${pool.id})}">
+                            <b th:text="${pool.name}">重点人才</b>
+                            <span th:text="${pool.candidateCount + ' 人'}">0 人</span>
+                        </a>
+                        <small th:text="${pool.description ?: '静态人才库'}">说明</small>
+                        <form th:action="@{/admin/talent-pools/pool/delete}" method="post" onsubmit="return confirm('确定删除该人才库吗？')">
+                            <input type="hidden" name="poolId" th:value="${pool.id}">
+                            <button type="submit">删除</button>
+                        </form>
+                    </article>
+                </div>
+                <form class="talent-mini-form" th:action="@{/admin/talent-pools/pool}" method="post">
+                    <h3>新建人才库</h3>
+                    <input name="name" maxlength="120" placeholder="如：Java重点候选人" required>
+                    <textarea name="description" rows="2" maxlength="1000" placeholder="可选说明"></textarea>
+                    <button class="btn btn-primary" type="submit">创建</button>
+                </form>
+
+                <div class="talent-tags">
+                    <h3>候选人标签</h3>
+                    <div class="tag-cloud">
+                        <span th:each="tag:${tags}" th:class="${'candidate-tag tag-' + tag.color}">
+                            <a th:href="@{/admin/talent-pools(tagId=${tag.id})}" th:text="${tag.name}">标签</a>
+                            <form th:action="@{/admin/talent-pools/tag/delete}" method="post" onsubmit="return confirm('确定删除该标签吗？')">
+                                <input type="hidden" name="tagId" th:value="${tag.id}">
+                                <button type="submit" aria-label="删除标签">×</button>
+                            </form>
+                        </span>
+                    </div>
+                    <form class="talent-mini-form compact" th:action="@{/admin/talent-pools/tag}" method="post">
+                        <input name="name" maxlength="60" placeholder="新增标签" required>
+                        <select name="color">
+                            <option value="mint">青绿</option>
+                            <option value="blue">蓝色</option>
+                            <option value="amber">琥珀</option>
+                            <option value="rose">红色</option>
+                            <option value="slate">灰蓝</option>
+                        </select>
+                        <button class="btn btn-secondary" type="submit">添加</button>
+                    </form>
+                </div>
+            </aside>
+
+            <section class="talent-main">
+                <form class="talent-filter card" th:action="@{/admin/talent-pools}" method="get">
+                    <input type="hidden" name="poolId" th:value="${search.poolId}">
+                    <input class="talent-filter-keyword" name="keyword" th:value="${search.keyword}" placeholder="搜索姓名、邮箱、学校、职位...">
+                    <input name="city" th:value="${search.city}" placeholder="城市">
+                    <input name="major" th:value="${search.major}" placeholder="专业">
+                    <select name="educationLevel">
+                        <option value="">全部学历</option>
+                        <option value="专科" th:selected="${search.educationLevel == '专科'}">专科</option>
+                        <option value="本科" th:selected="${search.educationLevel == '本科'}">本科</option>
+                        <option value="硕士" th:selected="${search.educationLevel == '硕士'}">硕士</option>
+                    </select>
+                    <select name="stage">
+                        <option value="">全部阶段</option>
+                        <option th:each="stage:${stages}"
+                                th:value="${stage.code}" th:text="${stage.label}"
+                                th:selected="${search.stage == stage.code}">阶段</option>
+                    </select>
+                    <select name="tagId">
+                        <option value="">全部标签</option>
+                        <option th:each="tag:${tags}" th:value="${tag.id}" th:text="${tag.name}" th:selected="${search.tagId == tag.id}">标签</option>
+                    </select>
+                    <select name="matchJobId">
+                        <option value="">不计算匹配度</option>
+                        <option th:each="job:${openJobs}" th:value="${job.jobId}" th:text="${job.jobName}" th:selected="${matchJobId == job.jobId}">职位</option>
+                    </select>
+                    <div class="talent-filter-actions">
+                        <button class="btn btn-primary" type="submit">筛选</button>
+                        <a class="btn btn-secondary" th:href="@{/admin/talent-pools}">清空</a>
+                    </div>
+                    <div class="saved-search-line">
+                        <span>保存搜索：</span>
+                        <a th:each="saved:${savedSearches}" th:href="@{'/admin/talent-pools?' + ${saved.queryString}}" th:text="${saved.name}">搜索</a>
+                    </div>
+                    <div class="save-search-form">
+                        <input name="page" value="1" type="hidden">
+                    </div>
+                </form>
+
+                <form class="talent-save-search" th:action="@{/admin/talent-pools/search/save}" method="post">
+                    <input type="hidden" name="poolId" th:value="${search.poolId}">
+                    <input type="hidden" name="keyword" th:value="${search.keyword}">
+                    <input type="hidden" name="city" th:value="${search.city}">
+                    <input type="hidden" name="major" th:value="${search.major}">
+                    <input type="hidden" name="educationLevel" th:value="${search.educationLevel}">
+                    <input type="hidden" name="stage" th:value="${search.stage}">
+                    <input type="hidden" name="tagId" th:value="${search.tagId}">
+                    <input name="name" maxlength="120" placeholder="把当前条件保存为..." required>
+                    <button class="btn btn-secondary" type="submit">保存搜索</button>
+                </form>
+
+                <div class="talent-result-head">
+                    <b th:text="${candidatePage.total + ' 个候选人'}">0 个候选人</b>
+                    <span th:text="${'第 ' + candidatePage.page + ' / ' + candidatePage.pages + ' 页'}">第 1 页</span>
+                </div>
+
+                <article class="candidate-talent-card card" th:each="candidate:${candidatePage.records}">
+                    <div class="candidate-profile">
+                        <div class="candidate-avatar" th:text="${#strings.isEmpty(candidate.name) ? '候' : #strings.substring(candidate.name, 0, 1)}">候</div>
+                        <div>
+                            <h2 th:text="${candidate.name}">候选人</h2>
+                            <p>
+                                <span th:text="${candidate.email ?: '-'}">email</span>
+                                <span th:if="${!#strings.isEmpty(candidate.telephone)}" th:text="${' / ' + candidate.telephone}"></span>
+                            </p>
+                            <div class="candidate-meta">
+                                <span th:text="${candidate.school ?: '学校未填'}">学校</span>
+                                <span th:text="${candidate.major ?: '专业未填'}">专业</span>
+                                <span th:text="${candidate.educationLevel ?: '学历未填'}">学历</span>
+                                <span th:text="${candidate.city ?: '城市未填'}">城市</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="candidate-job-line">
+                        <b th:text="${candidate.latestJobName}">最近职位</b>
+                        <span th:text="${candidate.latestStageLabel}">阶段</span>
+                        <small th:if="${candidate.latestApplyDate != null}" th:text="${#dates.format(candidate.latestApplyDate, 'yyyy-MM-dd HH:mm')}">时间</small>
+                    </div>
+                    <p class="candidate-advantage" th:text="${candidate.advantage ?: '该候选人暂未填写个人优势。'}">优势</p>
+                    <div class="tag-cloud">
+                        <span th:each="tag:${candidate.tags}" th:class="${'candidate-tag tag-' + tag.color}">
+                            <span th:text="${tag.name}">标签</span>
+                            <form th:action="@{/admin/talent-pools/tag/remove}" method="post">
+                                <input type="hidden" name="candidateId" th:value="${candidate.candidateId}">
+                                <input type="hidden" name="tagId" th:value="${tag.id}">
+                                <button type="submit" aria-label="移除标签">×</button>
+                            </form>
+                        </span>
+                        <span class="pool-label" th:if="${!#strings.isEmpty(candidate.poolNames)}" th:text="${candidate.poolNames}">人才库</span>
+                    </div>
+                    <section class="candidate-match" th:if="${candidate.matchResult != null}">
+                        <div><strong th:text="${candidate.matchResult.score + '%'}">80%</strong><span>职位匹配度</span></div>
+                        <p>
+                            <b>匹配：</b><span th:text="${candidate.matchResult.matchedText}"></span>
+                        </p>
+                        <p>
+                            <b>待补：</b><span th:text="${candidate.matchResult.unmatchedText}"></span>
+                        </p>
+                    </section>
+                    <div class="candidate-actions">
+                        <div class="candidate-action-group candidate-action-links">
+                            <a class="btn btn-secondary" th:href="@{/admin/recruitment/candidate(applyId=${candidate.latestApplicationId})}">查看档案</a>
+                            <a class="btn btn-secondary" th:href="@{/admin/apply/resume(applyId=${candidate.latestApplicationId})}">查看简历</a>
+                        </div>
+                        <form th:action="@{/admin/talent-pools/candidate/add}" method="post">
+                            <input type="hidden" name="candidateId" th:value="${candidate.candidateId}">
+                            <input type="hidden" name="applicationId" th:value="${candidate.latestApplicationId}">
+                            <select name="poolId" required>
+                                <option value="">加入人才库</option>
+                                <option th:each="pool:${pools}" th:value="${pool.id}" th:text="${pool.name}">人才库</option>
+                            </select>
+                            <button class="btn btn-secondary" type="submit">加入</button>
+                        </form>
+                        <form th:action="@{/admin/talent-pools/tag/assign}" method="post">
+                            <input type="hidden" name="candidateId" th:value="${candidate.candidateId}">
+                            <input type="hidden" name="applicationId" th:value="${candidate.latestApplicationId}">
+                            <select name="tagId" required>
+                                <option value="">添加标签</option>
+                                <option th:each="tag:${tags}" th:value="${tag.id}" th:text="${tag.name}">标签</option>
+                            </select>
+                            <button class="btn btn-secondary" type="submit">标记</button>
+                        </form>
+                        <form th:action="@{/admin/talent-pools/invite}" method="post">
+                            <input type="hidden" name="candidateId" th:value="${candidate.candidateId}">
+                            <select name="jobId" required>
+                                <option value="">邀请投递职位</option>
+                                <option th:each="job:${openJobs}" th:value="${job.jobId}" th:text="${job.jobName}">职位</option>
+                            </select>
+                            <input name="content" maxlength="1000" placeholder="邀请附言，可空">
+                            <button class="btn btn-primary" type="submit">发送邀请</button>
+                        </form>
+                        <form th:if="${search.poolId != null}" th:action="@{/admin/talent-pools/candidate/remove}" method="post" onsubmit="return confirm('确定从当前人才库移出吗？')">
+                            <input type="hidden" name="poolId" th:value="${search.poolId}">
+                            <input type="hidden" name="candidateId" th:value="${candidate.candidateId}">
+                            <button class="btn btn-danger" type="submit">移出</button>
+                        </form>
+                    </div>
+                </article>
+
+                <div class="pipeline-empty talent-empty" th:if="${#lists.isEmpty(candidatePage.records)}">
+                    <p th:if="${search.poolId != null}">当前人才库暂无候选人。请先切回全部候选人，在候选人卡片上选择“加入人才库”。</p>
+                    <p th:unless="${search.poolId != null}">暂无符合条件的候选人。人才库只展示已投递当前企业职位的求职者。</p>
+                    <a th:if="${search.poolId != null}" class="btn btn-secondary" th:href="@{/admin/talent-pools}">去全部候选人添加</a>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body>
+</html>

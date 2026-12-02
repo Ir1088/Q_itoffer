@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>职位邀请 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-talent-invite')}">
+</head>
+<body class="personal-page applicant-invitations-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav">
+        <span class="personal-account-name" th:text="${userEmail}">求职者账号</span>
+        <a th:href="@{/applicant/resume}">我的简历</a>
+        <a th:href="@{/applicant/applications}">申请状态</a>
+        <a class="active" th:href="@{/applicant/job-invitations}">职位邀请</a>
+        <a class="personal-logout" th:href="@{/logout}">退出登录</a>
+    </div>
+</header>
+<div class="app-shell">
+    <aside class="side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav>
+            <div class="nav-title">个人功能</div>
+            <a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a>
+            <a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a>
+            <a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a>
+            <a class="nav-link active" th:href="@{/applicant/job-invitations}"><i>✉</i><span>职位邀请</span></a>
+            <div class="nav-title">账号管理</div>
+            <a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a>
+        </nav>
+        <div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <header class="app-top"><b>求职中心 <span class="breadcrumb">/ 职位邀请</span></b><div class="top-user"><span class="user-dot">求</span><span th:text="${userEmail}"></span></div></header>
+        <main class="workspace">
+            <section class="page-head applicant-status-head">
+                <div><h1>企业职位邀请</h1><p>企业主动发出的职位邀请，可接受后自动投递，也可以拒绝。</p></div>
+                <span class="count" th:text="${'共 ' + #lists.size(invitations) + ' 条邀请'}">共 0 条邀请</span>
+            </section>
+            <div class="alert success" th:if="${message}" th:text="${message}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <section class="invitation-list" th:if="${!#lists.isEmpty(invitations)}">
+                <article class="invitation-card" th:each="invite:${invitations}">
+                    <div>
+                        <span class="invitation-status" th:classappend="${invite.status}" th:text="${invite.status == 'PENDING' ? '待处理' : (invite.status == 'ACCEPTED' ? '已接受' : '已拒绝')}">待处理</span>
+                        <h2 th:text="${invite.title ?: '职位邀请'}">职位邀请</h2>
+                        <p>
+                            <b th:text="${jobs[invite.jobId] != null ? jobs[invite.jobId].jobName : '职位信息暂缺'}">职位</b>
+                            <span th:text="${companies[invite.companyId] != null ? ' / ' + companies[invite.companyId].companyName : ''}"></span>
+                        </p>
+                        <p class="invitation-content" th:text="${invite.content ?: '企业邀请你了解并投递该职位。'}">邀请内容</p>
+                        <small th:text="${#dates.format(invite.createdAt, 'yyyy-MM-dd HH:mm')}">时间</small>
+                    </div>
+                    <div class="invitation-actions">
+                        <a class="btn btn-secondary" th:if="${jobs[invite.jobId] != null}" th:href="@{/applicant/jobs/{id}(id=${invite.jobId})}">查看职位</a>
+                        <form th:if="${invite.status == 'PENDING'}" th:action="@{/applicant/job-invitations/{id}/accept(id=${invite.id})}" method="post" onsubmit="return confirm('接受后会自动投递该职位，确定继续吗？')">
+                            <button class="btn btn-primary" type="submit">接受并投递</button>
+                        </form>
+                        <form th:if="${invite.status == 'PENDING'}" th:action="@{/applicant/job-invitations/{id}/decline(id=${invite.id})}" method="post" onsubmit="return confirm('确定拒绝该职位邀请吗？')">
+                            <button class="btn btn-secondary" type="submit">拒绝</button>
+                        </form>
+                    </div>
+                </article>
+            </section>
+            <div class="panel empty" th:if="${#lists.isEmpty(invitations)}">暂时没有企业职位邀请。</div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+</body>
+</html>

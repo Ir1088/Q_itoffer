@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>投递附言模板 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-11')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page greeting-template-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a th:href="@{/applicant/filter-plans}">筛选方案</a><a class="active" th:href="@{/applicant/greeting-templates}">附言模板</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side"><a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a><div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div><nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><a class="nav-link active" th:href="@{/applicant/greeting-templates}"><i>✎</i><span>附言模板</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav><div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div></aside>
+    <div class="app-main">
+        <main class="workspace">
+            <section class="page-head applicant-status-head filter-plan-head">
+                <div><h1>投递附言模板</h1><p>维护平台内部投递附言，投递前可预览变量替换后的内容。</p></div>
+                <a class="filter-primary-link" th:href="@{/applicant/greeting-templates/new}">新增模板</a>
+            </section>
+            <div class="alert success" th:if="${message}" th:text="${message}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <section class="greeting-template-grid" th:if="${!#lists.isEmpty(templates)}">
+                <article class="greeting-template-card" th:each="tpl:${templates}">
+                    <header><div><h2 th:text="${tpl.templateName}">模板名称</h2><span th:if="${tpl.defaultTemplate}">默认模板</span></div></header>
+                    <p th:text="${tpl.content}">模板内容</p>
+                    <footer>
+                        <a class="filter-secondary-link" th:href="@{/applicant/greeting-templates/{id}/edit(id=${tpl.id})}">编辑</a>
+                        <form method="post" th:if="${!tpl.defaultTemplate}" th:action="@{/applicant/greeting-templates/{id}/default(id=${tpl.id})}"><button type="submit">设为默认</button></form>
+                        <form method="post" th:action="@{/applicant/greeting-templates/{id}/delete(id=${tpl.id})}" onsubmit="return confirm('确定删除这个附言模板吗？')"><button class="danger" type="submit">删除</button></form>
+                    </footer>
+                </article>
+            </section>
+            <section class="panel empty filter-empty" th:if="${#lists.isEmpty(templates)}">
+                <h2>还没有投递附言模板</h2>
+                <p>新增一个模板后，可以在投递职位和创建批量投递任务时使用。</p>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

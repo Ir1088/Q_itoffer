@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>求职者注册 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+</head>
+<body class="auth-page">
+<main class="auth-card auth-card-applicant">
+    <section class="auth-visual" aria-label="锐聘求职者注册说明">
+        <a class="auth-logo" th:href="@{/}">
+            <span>Q</span>
+            <div>
+                <b>Q-ITOffer</b>
+                <small>锐聘人才服务平台</small>
+            </div>
+        </a>
+        <div class="visual-copy">
+            <span class="pill">求职者账号</span>
+            <h1>创建账号，开始维护你的职业资料</h1>
+            <p>注册后可完善简历、浏览职位并查看申请进度。表单只收集登录所需信息。</p>
+            <div class="visual-stats">
+                <div><b>安全</b><small>账号信息保护</small></div>
+                <div><b>清晰</b><small>申请状态可追踪</small></div>
+                <div><b>便捷</b><small>在线管理简历</small></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form">
+        <div>
+            <span class="eyebrow">求职者注册</span>
+            <h2>注册求职账号</h2>
+            <p class="muted">注册完成后，可使用新账号进入统一登录页。</p>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <form method="post" th:action="@{/applicant/register}">
+                <label>
+                    邮箱地址
+                    <input type="email" name="email" required autocomplete="email" th:value="${email}" placeholder="name@qq.com" pattern="[A-Za-z0-9.!#$%&amp;'*+/=?^_`{|}~-]+@(qq\.com|gmail\.com|163\.com|126\.com|outlook\.com|hotmail\.com|foxmail\.com|sina\.com|yeah\.net)" title="请输入受支持的常见邮箱，例如 name@qq.com">
+                </label>
+                <small class="email-tip">支持 QQ、Gmail、163、126、Outlook、Hotmail、Foxmail、新浪、Yeah 邮箱</small>
+
+                <label>
+                    设置密码
+                    <span class="password-field">
+                        <input type="password" name="password" id="registerPassword" minlength="6" required autocomplete="new-password" placeholder="至少 6 位字符">
+                        <button class="password-toggle" type="button" data-toggle-target="registerPassword" aria-label="显示或隐藏密码">显示</button>
+                    </span>
+                </label>
+
+                <label>
+                    确认密码
+                    <span class="password-field">
+                        <input type="password" name="confirmPassword" id="registerConfirmPassword" minlength="6" required autocomplete="new-password" placeholder="再次输入密码">
+                        <button class="password-toggle" type="button" data-toggle-target="registerConfirmPassword" aria-label="显示或隐藏确认密码">显示</button>
+                    </span>
+                </label>
+
+                <div class="verification-label">
+                    <label for="registerCaptcha">验证码</label>
+                    <div class="verification-row">
+                        <input id="registerCaptcha" name="captcha" maxlength="4" required autocomplete="off" placeholder="输入右侧验证码">
+                        <button class="verification-refresh" type="button" title="点击生成新验证码" onclick="this.firstElementChild.src='/applicant/captcha?t='+Date.now()">
+                            <img th:src="@{/applicant/captcha}" alt="验证码，点击可刷新">
+                        </button>
+                    </div>
+                    <small class="verification-tip">验证码 5 分钟内有效，看不清可点击图片刷新</small>
+                </div>
+
+                <button class="primary" type="submit" data-default-label="创建账号">创建账号 <span>→</span></button>
+            </form>
+
+            <p class="auth-switch">已经注册？<a th:href="@{/login}">返回统一登录</a></p>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+<script>
+    document.querySelectorAll('[data-toggle-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var target = document.getElementById(button.getAttribute('data-toggle-target'));
+            if (!target) return;
+            var willShow = target.type === 'password';
+            target.type = willShow ? 'text' : 'password';
+            button.textContent = willShow ? '隐藏' : '显示';
+            target.focus();
+        });
+    });
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var button = form.querySelector('button[type="submit"]');
+            if (!button) return;
+            button.setAttribute('aria-busy', 'true');
+            button.innerHTML = '提交中 <span>→</span>';
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>匹配职位 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-10')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a class="active" th:href="@{/applicant/filter-plans}">筛选方案</a><a th:href="@{/applicant/batch-applications}">批量投递</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link active" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav>
+        <div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <main class="workspace">
+            <section class="page-head applicant-status-head filter-plan-head">
+                <div><h1 th:text="${plan.planName}">筛选方案</h1><p>以下职位符合当前方案，并已排除你已经投递过的职位。</p></div>
+                <div class="filter-head-actions"><a class="filter-secondary-link" th:href="@{/applicant/filter-plans/{id}/edit(id=${plan.id})}">编辑方案</a><a class="filter-primary-link" th:href="@{/applicant/filter-plans}">返回列表</a></div>
+            </section>
+            <div class="filter-result-summary">
+                <span><b th:text="${result.total}">0</b> 个匹配职位</span>
+                <span th:text="${#strings.isEmpty(plan.targetCity) ? '全国' : plan.targetCity}">全国</span>
+                <span th:if="${!#strings.isEmpty(plan.industry)}" th:text="${plan.industry}">行业</span>
+                <span th:if="${!#strings.isEmpty(keyword)}">关键词：<b th:text="${keyword}">Java</b></span>
+                <a class="filter-clear-keyword" th:if="${!#strings.isEmpty(keyword)}" th:href="@{/applicant/filter-plans/{id}/results(id=${plan.id},page=1,size=${result.size})}">清除关键词</a>
+            </div>
+            <section class="keyword-insight-panel" th:if="${!#lists.isEmpty(keywords)}">
+                <div class="keyword-chart-card">
+                    <div class="keyword-section-head">
+                        <div><h2>职位关键词分析</h2><p>基于当前筛选结果中的职位名称和描述统计。</p></div>
+                    </div>
+                    <div class="keyword-bars">
+                        <a class="keyword-bar-row"
+                           th:each="kw:${keywords}"
+                           th:href="@{/applicant/filter-plans/{id}/results(id=${plan.id},page=1,size=${result.size},keyword=${kw.keyword})}">
+                            <span class="keyword-name" th:text="${kw.keyword}">Java</span>
+                            <span class="keyword-bar"><i th:style="${'width:' + kw.percent + '%'}"></i></span>
+                            <span class="keyword-count" th:text="${kw.count + ' 次'}">3 次</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="resume-match-card">
+                    <div class="keyword-section-head">
+                        <div><h2>简历匹配度</h2><p>将你的简历文本与职位高频技能进行比较。</p></div>
+                        <strong th:text="${resumeMatch.matchRate + '%'}">0%</strong>
+                    </div>
+                    <div class="match-meter"><span th:style="${'width:' + resumeMatch.matchRate + '%'}"></span></div>
+                    <div class="match-skill-group">
+                        <h3>已匹配技能</h3>
+                        <div class="skill-tags" th:if="${!#lists.isEmpty(resumeMatch.matchedSkills)}"><span th:each="skill:${resumeMatch.matchedSkills}" th:text="${skill}">Java</span></div>
+                        <p class="match-empty" th:if="${#lists.isEmpty(resumeMatch.matchedSkills)}">暂未识别到匹配技能。</p>
+                    </div>
+                    <div class="match-skill-group">
+                        <h3>推荐补充技能</h3>
+                        <div class="skill-tags missing" th:if="${!#lists.isEmpty(resumeMatch.recommendedSkills)}"><span th:each="skill:${resumeMatch.recommendedSkills}" th:text="${skill}">Redis</span></div>
+                        <p class="match-empty" th:if="${#lists.isEmpty(resumeMatch.recommendedSkills)}">当前简历与职位关键词匹配较好。</p>
+                    </div>
+                </div>
+            </section>
+            <section class="batch-create-panel" th:if="${result.total > 0}">
+                <div><h2>创建批量投递任务</h2><p>系统会在后端按任务项顺序投递，默认最多取前 20 个尚未投递职位。</p></div>
+                <form method="post" th:action="@{/applicant/batch-applications}">
+                    <input type="hidden" name="filterPlanId" th:value="${plan.id}">
+                    <input type="hidden" name="resumeId" th:value="${resume == null ? '' : resume.basicinfoId}">
+                    <label>任务名称<input name="taskName" th:value="${plan.planName + '批量投递'}" maxlength="120"></label>
+                    <label th:if="${!#lists.isEmpty(greetingTemplates)}">附言模板<select name="greetingTemplateId"><option value="">使用默认模板</option><option th:each="tpl:${greetingTemplates}" th:value="${tpl.id}" th:selected="${defaultGreetingTemplate != null and tpl.id == defaultGreetingTemplate.id}" th:text="${tpl.templateName + (tpl.defaultTemplate ? '（默认）' : '')}">模板</option></select></label>
+                    <button type="submit" th:disabled="${resume == null}">创建任务</button>
+                </form>
+                <p class="batch-resume-warning" th:if="${resume == null}">请先完善简历，再创建批量投递任务。</p>
+            </section>
+            <section class="filter-result-list" th:if="${!#lists.isEmpty(result.jobs)}">
+                <article class="result-job-card" th:each="job:${result.jobs}" th:attr="data-card-href=@{/applicant/jobs/{id}(id=${job.jobId})}" tabindex="0" role="link">
+                    <div class="result-job-primary">
+                        <div class="result-job-title">
+                            <h3 th:text="${job.jobName}">职位名称</h3>
+                            <a class="result-company" th:href="@{/applicant/companies/{id}(id=${job.companyId})}" th:text="${job.companyName}">企业名称</a>
+                        </div>
+                        <strong class="result-salary" th:text="${job.jobSalary}">薪资</strong>
+                    </div>
+                    <div class="result-job-meta"><span th:text="${job.jobArea}">地点</span><span th:text="${job.companyIndustry}">行业</span><span th:text="${job.companySize}">规模</span></div>
+                    <p class="job-desc" th:text="${job.jobDesc}">职位描述</p>
+                    <div class="result-job-actions"><small>尚未投递</small><a th:href="@{/applicant/jobs/{id}(id=${job.jobId})}">查看并申请 →</a></div>
+                </article>
+            </section>
+            <section class="panel empty filter-empty" th:if="${#lists.isEmpty(result.jobs)}">
+                <h2>当前方案暂时没有匹配职位</h2>
+                <p>可以检查城市与行业是否有交集，或放宽月薪区间、排除词和企业限制。</p>
+            </section>
+            <nav class="job-pagination" th:if="${totalPages > 1}">
+                <a th:classappend="${result.page <= 1} ? 'disabled'" th:href="${result.page <= 1} ? '#' : @{/applicant/filter-plans/{id}/results(id=${plan.id},page=${result.page - 1},size=${result.size},keyword=${keyword})}">上一页</a>
+                <span th:text="${'第 ' + result.page + ' / ' + totalPages + ' 页'}">第 1 / 1 页</span>
+                <a th:classappend="${result.page >= totalPages} ? 'disabled'" th:href="${result.page >= totalPages} ? '#' : @{/applicant/filter-plans/{id}/results(id=${plan.id},page=${result.page + 1},size=${result.size},keyword=${keyword})}">下一页</a>
+            </nav>
+        </main>
+    </div>
+</div>
+<script th:src="@{/portal/portal-card-link.js(v='20260728-1')}"></script>
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+</body>
+</html>

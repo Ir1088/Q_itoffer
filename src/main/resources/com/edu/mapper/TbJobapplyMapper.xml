@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TbJobapplyMapper">
+
+    <resultMap id="BaseResultMap" type="com.edu.entity.TbJobapply">
+        <id property="applyId" column="APPLY_ID"/>
+        <result property="jobId" column="JOB_ID"/>
+        <result property="applicantId" column="APPLICANT_ID"/>
+        <result property="applyDate" column="APPLY_DATE"/>
+        <result property="applyState" column="APPLY_STATE"/>
+        <result property="applyGreeting" column="APPLY_GREETING"/>
+        <result property="recruitmentStage" column="RECRUITMENT_STAGE"/>
+        <result property="stageUpdatedAt" column="STAGE_UPDATED_AT"/>
+        <result property="recruiterRemark" column="RECRUITER_REMARK"/>
+        <result property="pipelineVersion" column="PIPELINE_VERSION"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        APPLY_ID,JOB_ID,APPLICANT_ID,APPLY_DATE,APPLY_STATE,APPLY_GREETING,
+        RECRUITMENT_STAGE,STAGE_UPDATED_AT,RECRUITER_REMARK,PIPELINE_VERSION
+    </sql>
+
+    <select id="selectApplyPage" resultType="com.edu.dto.admin.ApplyListDTO">
+        SELECT
+            ja.APPLY_ID AS applyId,
+            ja.JOB_ID AS jobId,
+            j.JOB_NAME AS jobName,
+            c.COMPANY_NAME AS companyName,
+            c.COMPANY_INDUSTRY AS companyIndustry,
+            ja.APPLICANT_ID AS applicantId,
+            a.APPLICANT_EMAIL AS applicantEmail,
+            ja.APPLY_DATE AS applyDate,
+            ja.APPLY_STATE AS applyState,
+            ja.RECRUITMENT_STAGE AS recruitmentStage
+        FROM tb_jobapply ja
+        LEFT JOIN tb_job j ON ja.JOB_ID = j.JOB_ID
+        LEFT JOIN tb_company c ON j.COMPANY_ID = c.COMPANY_ID
+        LEFT JOIN tb_applicant a ON ja.APPLICANT_ID = a.APPLICANT_ID
+        <where>
+            AND j.JOB_STATE = 0
+            AND c.COMPANY_STATE = 1
+            AND c.COMPANY_INDUSTRY IN (
+                '软件开发', '人工智能', '大数据', '云计算/DevOps', '网络安全', '芯片/半导体',
+                '物联网/嵌入式', '游戏开发', '企业服务/SaaS', '金融科技', '电商/互联网平台', '通信/网络设备'
+            )
+            <if test="tenantCompanyId != null">
+                AND j.COMPANY_ID = #{tenantCompanyId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (j.JOB_NAME LIKE CONCAT('%', #{keyword}, '%')
+                     OR a.APPLICANT_EMAIL LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.COMPANY_NAME LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.COMPANY_INDUSTRY LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY ja.APPLY_DATE DESC
+    </select>
+</mapper>

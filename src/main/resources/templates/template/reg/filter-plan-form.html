@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="${mode == 'edit' ? '编辑筛选方案 - Q-ITOffer' : '新增筛选方案 - Q-ITOffer'}">筛选方案</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-8')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a class="active" th:href="@{/applicant/filter-plans}">筛选方案</a><a th:href="@{/applicant/batch-applications}">批量投递</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link active" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav>
+        <div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <main class="workspace">
+            <section class="page-head applicant-status-head filter-plan-head">
+                <div><h1 th:text="${mode == 'edit' ? '编辑筛选方案' : '新增筛选方案'}">新增筛选方案</h1><p>把常用城市、关键词、薪资和避坑规则保存起来。</p></div>
+                <a class="filter-secondary-link" th:href="@{/applicant/filter-plans}">返回列表</a>
+            </section>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <form class="filter-plan-form" method="post" th:object="${plan}"
+                  th:action="${mode == 'edit'} ? @{/applicant/filter-plans/{id}(id=${plan.id})} : @{/applicant/filter-plans}">
+                <section class="filter-form-card">
+                    <h2>基础目标</h2>
+                    <div class="filter-form-grid">
+                        <label>方案名称<input th:field="*{planName}" required maxlength="80" placeholder="例如：成都后端开发"></label>
+                        <label>目标城市<select th:field="*{targetCity}"><option value="">全国</option><option th:each="city:${cityHotList}" th:if="${city != '全国'}" th:value="${city}" th:text="${city}"></option></select></label>
+                        <label>行业<select th:field="*{industry}"><option value="">不限行业</option><option th:each="item:${industryCategories}" th:value="${item}" th:text="${item}"></option></select></label>
+                        <label>职位类型<select th:field="*{jobCategory}"><option value="">不限类型</option><optgroup th:each="group:${jobCategories}" th:label="${group.name}"><option th:each="jobName:${group.jobs}" th:value="${jobName}" th:text="${jobName}"></option></optgroup></select></label>
+                    </div>
+                </section>
+                <section class="filter-form-card">
+                    <h2>关键词</h2>
+                    <div class="filter-form-grid">
+                        <label>职位名称包含<input th:field="*{jobNameInclude}" maxlength="500" placeholder="Java 后端 Spring"></label>
+                        <label>职位名称排除<input th:field="*{jobNameExclude}" maxlength="500" placeholder="销售 电话 实习勿扰"></label>
+                        <label>企业名称包含<input th:field="*{companyNameInclude}" maxlength="500" placeholder="科技 软件 信息"></label>
+                        <label>企业名称排除<input th:field="*{companyNameExclude}" maxlength="500" placeholder="外包 人力 咨询"></label>
+                        <label class="full">职位描述排除<input th:field="*{jobDescExclude}" maxlength="500" placeholder="驻场 外派 夜班"></label>
+                    </div>
+                </section>
+                <section class="filter-form-card">
+                    <h2>数值条件</h2>
+                    <div class="filter-form-grid compact">
+                        <label>月薪下限（元）<input type="number" min="0" th:field="*{salaryMin}" placeholder="例如 3000"></label>
+                        <label>月薪上限（元）<input type="number" min="0" th:field="*{salaryMax}" placeholder="例如 12000"></label>
+                        <label>企业人数下限<input type="number" min="0" th:field="*{companySizeMin}" placeholder="例如 100"></label>
+                        <label>企业人数上限<input type="number" min="0" th:field="*{companySizeMax}" placeholder="例如 1000"></label>
+                    </div>
+                </section>
+                <section class="filter-form-card">
+                    <h2>兼容筛选</h2>
+                    <div class="filter-form-grid">
+                        <label>学历要求关键词<input th:field="*{educationRequirement}" maxlength="500" placeholder="本科 大专"></label>
+                        <label>经验要求关键词<input th:field="*{workExperience}" maxlength="500" placeholder="应届 1年"></label>
+                    </div>
+                    <div class="filter-checks">
+                        <label><input type="checkbox" th:field="*{excludeOutsource}"><span>排除外包/驻场</span></label>
+                        <label><input type="checkbox" th:field="*{excludeAgency}"><span>排除中介/猎头</span></label>
+                        <label><input type="checkbox" th:field="*{activeCompanyOnly}"><span>仅看活跃企业</span></label>
+                        <label><input type="checkbox" th:field="*{defaultPlan}"><span>设为默认方案</span></label>
+                        <label><input type="checkbox" th:field="*{enabled}"><span>启用方案</span></label>
+                    </div>
+                </section>
+                <div class="filter-form-actions">
+                    <button type="submit">保存并预览</button>
+                    <a th:href="@{/applicant/filter-plans}">取消</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+</body>
+</html>

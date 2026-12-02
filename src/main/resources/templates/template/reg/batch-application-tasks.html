@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>批量投递任务 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-8')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page batch-application-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a th:href="@{/applicant/filter-plans}">筛选方案</a><a class="active" th:href="@{/applicant/batch-applications}">批量投递</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link active" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav>
+        <div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <main class="workspace">
+            <section class="page-head applicant-status-head filter-plan-head"><div><h1>批量投递任务</h1><p>从筛选方案生成任务，按批次在后端调用现有投递逻辑。</p></div><a class="filter-primary-link" th:href="@{/applicant/filter-plans}">选择筛选方案</a></section>
+            <div class="alert success" th:if="${message}" th:text="${message}"></div>
+            <section class="batch-task-list" th:if="${!#lists.isEmpty(tasks)}">
+                <article class="batch-task-card" th:each="task:${tasks}">
+                    <div><h2 th:text="${task.taskName}">任务名称</h2><p th:text="${'状态：' + task.status}">状态</p></div>
+                    <div class="batch-progress"><span th:style="${'width:' + (task.totalCount == 0 ? 0 : task.currentIndex * 100 / task.totalCount) + '%'}"></span></div>
+                    <div class="batch-counts"><span th:text="${'总数 ' + task.totalCount}"></span><span th:text="${'成功 ' + task.successCount}"></span><span th:text="${'失败 ' + task.failedCount}"></span><span th:text="${'跳过 ' + task.skippedCount}"></span></div>
+                    <a class="filter-secondary-link" th:href="@{/applicant/batch-applications/{id}(id=${task.id})}">查看详情</a>
+                </article>
+            </section>
+            <section class="panel empty filter-empty" th:if="${#lists.isEmpty(tasks)}"><h2>还没有批量投递任务</h2><p>先进入筛选方案，预览匹配职位后创建任务。</p></section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

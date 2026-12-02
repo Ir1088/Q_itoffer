@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>职位管理 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+    <style>
+        .filter-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+        .filter-bar select,.filter-bar input[type="text"]{height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;font-size:14px;font-family:inherit;background:rgba(3,3,6,.72);color:#e5e7eb}
+        .filter-bar select{min-width:160px}
+        .filter-bar input[type="text"]{width:200px}
+        .filter-bar select:focus,.filter-bar input[type="text"]:focus{border-color:#8b5cf6;outline:none;box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+        .filter-bar select option{background:#111;color:#e5e7eb}
+        .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center}
+        .modal-overlay.active{display:flex}
+        .modal{background:rgba(18,15,23,.95);border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.4);width:560px;max-height:85vh;overflow-y:auto;backdrop-filter:blur(18px)}
+        .modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+        .modal-title{font-size:16px;font-weight:bold;color:#fff}
+        .modal-close{width:28px;height:28px;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer;border-radius:4px}
+        .modal-close:hover{background:rgba(255,255,255,.08);color:#fff}
+        .modal-body{padding:20px}
+        .modal-footer{display:flex;justify-content:center;gap:12px;padding:16px 20px;border-top:1px solid rgba(255,255,255,.1)}
+        .modal-footer .btn{min-width:100px;height:38px}
+        .modal-body .form-group{margin-bottom:14px}
+        .modal-body .form-group label{display:block;margin-bottom:6px;font-size:14px;color:#cbd5e1;font-weight:500}
+        .modal-body .form-group input,.modal-body .form-group select,.modal-body .form-group textarea{width:100%;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;font-size:14px;font-family:inherit;background:rgba(3,3,6,.72);color:#e5e7eb}
+        .modal-body .form-group input,.modal-body .form-group select{height:38px}
+        .modal-body .form-group textarea{height:80px;padding:8px 12px;resize:vertical}
+        .modal-body .form-group input:focus,.modal-body .form-group select:focus,.modal-body .form-group textarea:focus{border-color:#8b5cf6;outline:none;box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+        .required-star{color:#f87171;margin-left:2px}
+    </style>
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/icon-sprite :: action-icons}"></th:block>
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">职位管理</div>
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+        <div class="card">
+            <div class="filter-bar">
+                <select id="filterCompany" name="companyId"><option value="">全部企业</option><option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName}" th:selected="${companyId != null && companyId == c.companyId}"></option></select>
+                <input type="text" id="filterKeyword" th:value="${keyword}" placeholder="职位名称关键词...">
+                <button type="button" class="btn btn-primary" onclick="doSearch()">查询</button>
+                <div style="margin-left:auto;"><button type="button" class="btn btn-success" onclick="openAddModal()">+ 添加职位</button></div>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>职位名称</th><th>所属企业</th><th>薪资</th><th>地区</th><th>招聘数</th><th>申请数</th><th>截止日期</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="job : ${page.records}">
+                        <td th:text="${job.jobId}">1</td><td th:text="${job.jobName}">Java开发</td><td th:text="${job.companyName}">某企业</td>
+                        <td th:text="${job.jobSalary}">15K-25K</td><td th:text="${job.jobArea}">北京</td><td th:text="${job.jobHiringnum}">5</td><td th:text="${job.applyCount}">0</td>
+                        <td th:text="${#dates.format(job.jobEndtime, 'yyyy-MM-dd')}"></td>
+                        <td><span class="tag tag-green" th:if="${job.jobState == 0}">招聘中</span><span class="tag tag-red" th:if="${job.jobState == 1}">已结束</span><span class="tag tag-gray" th:if="${job.jobState != 0 and job.jobState != 1}">已下架</span></td>
+                        <td><div class="admin-row-actions">
+                            <button type="button" class="admin-action-btn admin-action-edit" th:attr="data-job-id=${job.jobId}" onclick="openEditModal(this.dataset.jobId)" title="编辑职位" aria-label="编辑职位" data-tooltip="编辑职位"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-edit"></use></svg></button>
+                            <form th:action="@{/admin/job/toggleState}" method="post" data-action-form><input type="hidden" name="jobId" th:value="${job.jobId}"><input type="hidden" name="state" th:value="${job.jobState == 0 ? 1 : 0}"><button type="submit" class="admin-action-btn" th:classappend="${job.jobState == 0 ? ' admin-action-reject' : ' admin-action-approve'}" th:title="${job.jobState == 0 ? '下架职位' : '上架职位'}" th:attr="aria-label=${job.jobState == 0 ? '下架职位' : '上架职位'},data-tooltip=${job.jobState == 0 ? '下架职位' : '上架职位'}"><svg width="20" height="20" aria-hidden="true"><use th:attr="href=${job.jobState == 0 ? '#admin-action-download' : '#admin-action-upload'}"></use></svg></button></form>
+                            <button type="button" class="admin-action-btn admin-action-delete" th:attr="data-job-id=${job.jobId},data-job-name=${job.jobName}" onclick="confirmDelete(this.dataset.jobId, this.dataset.jobName, this)" title="删除职位" aria-label="删除职位" data-tooltip="删除职位"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-trash"></use></svg></button>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${page.records == null || page.records.isEmpty()}"><td colspan="10" style="text-align:center;color:#95a5a6;padding:40px;">暂无职位数据</td></tr>
+                </tbody>
+            </table>
+            <div th:if="${page.pages > 1}" class="pagination">
+                <a th:if="${page.current > 1}" th:href="@{/admin/job/list(companyId=${companyId}, keyword=${keyword}, page=${page.current - 1})}">上一页</a>
+                <span th:if="${page.current <= 1}" class="disabled">上一页</span>
+                <th:block th:each="i : ${#numbers.sequence(1, page.pages)}"><a th:if="${i >= page.current - 2 && i <= page.current + 2}" th:href="@{/admin/job/list(companyId=${companyId}, keyword=${keyword}, page=${i})}" th:class="${i == page.current ? 'active' : ''}" th:text="${i}">1</a></th:block>
+                <a th:if="${page.current < page.pages}" th:href="@{/admin/job/list(companyId=${companyId}, keyword=${keyword}, page=${page.current + 1})}">下一页</a>
+                <span th:if="${page.current >= page.pages}" class="disabled">下一页</span>
+            </div>
+            <div class="page-info" th:if="${page.total > 0}">共 <span th:text="${page.total}">0</span> 条记录，第 <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页</div>
+        </div>
+    </main>
+</div>
+<div class="modal-overlay" id="jobModal">
+    <div class="modal">
+        <div class="modal-header"><span class="modal-title" id="modalTitle">新增职位</span><button type="button" class="modal-close" onclick="closeModal()">&times;</button></div>
+        <form id="jobForm" th:action="@{/admin/job/save}" method="post">
+            <input type="hidden" name="jobId" id="formJobId">
+            <div class="modal-body">
+                <div class="form-group"><label>所属企业<span class="required-star">*</span></label><select name="companyId" id="formCompanyId" required><option value="">-- 请选择 --</option><option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName}"></option></select></div>
+                <div class="form-group"><label>职位名称<span class="required-star">*</span></label><input type="text" name="jobName" id="formJobName" required maxlength="100"></div>
+                <div class="form-group"><label>招聘人数<span class="required-star">*</span></label><input type="number" name="jobHiringnum" id="formJobHiringnum" required min="1"></div>
+                <div class="form-group"><label>薪资<span class="required-star">*</span></label><input type="text" name="jobSalary" id="formJobSalary" required maxlength="50" placeholder="如：15K-25K"></div>
+                <div class="form-group"><label>工作地区<span class="required-star">*</span></label><input type="text" name="jobArea" id="formJobArea" required maxlength="100" placeholder="如：北京"></div>
+                <div class="form-group"><label>截止日期<span class="required-star">*</span></label><input type="date" name="jobEndtime" id="formJobEndtime" required></div>
+                <div class="form-group"><label>职位描述<span class="required-star">*</span></label><textarea name="jobDesc" id="formJobDesc" required maxlength="2000"></textarea></div>
+                <div class="form-group" id="stateGroup" style="display:none;"><label>招聘状态</label><select name="jobState" id="formJobState"><option value="0">招聘中</option><option value="1">已结束</option><option value="2">已下架</option></select></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline" onclick="closeModal()">取消</button><button type="submit" class="btn btn-primary" id="submitBtn">确认添加</button></div>
+        </form>
+    </div>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+    function doSearch(){var companyId=document.getElementById('filterCompany').value;var keyword=document.getElementById('filterKeyword').value.trim();var params=new URLSearchParams();if(companyId)params.set('companyId',companyId);if(keyword)params.set('keyword',keyword);var qs=params.toString();window.location.href='/admin/job/list'+(qs?'?'+qs:'')}
+    document.getElementById('filterKeyword').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch()});
+    document.getElementById('filterCompany').addEventListener('change',function(){doSearch()});
+    function openAddModal(){document.getElementById('modalTitle').textContent='新增职位';document.getElementById('jobForm').action='/admin/job/save';document.getElementById('formJobId').value='';document.getElementById('formCompanyId').value='';document.getElementById('formJobName').value='';document.getElementById('formJobHiringnum').value='';document.getElementById('formJobSalary').value='';document.getElementById('formJobArea').value='';document.getElementById('formJobEndtime').value='';document.getElementById('formJobDesc').value='';document.getElementById('stateGroup').style.display='none';document.getElementById('submitBtn').textContent='确认添加';document.getElementById('jobModal').classList.add('active')}
+    function openEditModal(jobId){fetch('/admin/job/api/'+jobId).then(function(r){return r.json()}).then(function(job){document.getElementById('modalTitle').textContent='修改职位';document.getElementById('jobForm').action='/admin/job/update';document.getElementById('formJobId').value=job.jobId;document.getElementById('formCompanyId').value=job.companyId;document.getElementById('formJobName').value=job.jobName;document.getElementById('formJobHiringnum').value=job.jobHiringnum;document.getElementById('formJobSalary').value=job.jobSalary||'';document.getElementById('formJobArea').value=job.jobArea||'';if(job.jobEndtime){var d=new Date(job.jobEndtime);document.getElementById('formJobEndtime').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}document.getElementById('formJobDesc').value=job.jobDesc||'';document.getElementById('formJobState').value=job.jobState;document.getElementById('stateGroup').style.display='block';document.getElementById('submitBtn').textContent='确认修改';document.getElementById('jobModal').classList.add('active')})}
+    function closeModal(){document.getElementById('jobModal').classList.remove('active')}
+    document.getElementById('jobModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+    function confirmDelete(jobId,jobName,button){if(!confirm('确定要删除职位「'+jobName+'」吗？\n\n已有投递记录的职位无法删除。'))return;if(button){button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true')}var form=document.createElement('form');form.method='POST';form.action='/admin/job/delete';var input=document.createElement('input');input.type='hidden';input.name='jobId';input.value=jobId;form.appendChild(input);document.body.appendChild(form);form.submit()}
+    document.querySelectorAll('[data-action-form]').forEach(function(form){form.addEventListener('submit',function(event){if(form.dataset.submitting==='true'){event.preventDefault();return}form.dataset.submitting='true';form.querySelectorAll('button').forEach(function(button){button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true')})})});
+</script>
+</body></html>

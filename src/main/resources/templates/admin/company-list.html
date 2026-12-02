@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>企业管理 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+    <style>
+        .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+        .filter-bar select,.filter-bar input[type="text"]{height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;font-size:14px;font-family:inherit;background:rgba(3,3,6,.72);color:#e5e7eb}
+        .filter-bar select{min-width:140px}
+        .filter-bar input[type="text"]{width:200px}
+        .filter-bar select:focus,.filter-bar input[type="text"]:focus{border-color:#8b5cf6;outline:none;box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+        .filter-bar select option{background:#111;color:#e5e7eb}
+    </style>
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/icon-sprite :: action-icons}"></th:block>
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">企业管理</div>
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+        <div class="card">
+            <div class="toolbar">
+                <form class="filter-bar" th:action="@{/admin/company/list}" method="get">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索企业名称...">
+                    <select name="area"><option value="">全部地区</option><option th:each="a : ${areas}" th:value="${a}" th:text="${a}" th:selected="${area != null && area == a}"></option></select>
+                    <select name="companySize"><option value="">全部规模</option><option th:each="s : ${allSizes}" th:value="${s}" th:text="${s}" th:selected="${companySize != null && companySize == s}"></option></select>
+                    <select name="companyType"><option value="">全部类型</option><option th:each="t : ${allTypes}" th:value="${t}" th:text="${t}" th:selected="${companyType != null && companyType == t}"></option></select>
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                    <a th:href="@{/admin/company/list}" class="btn btn-outline btn-sm" style="margin-left:auto;">清除筛选</a>
+                </form>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>企业名称</th><th>行业</th><th>地区</th><th>规模</th><th>类型</th><th>审核状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="company : ${page.records}">
+                        <td th:text="${company.companyId}">1</td>
+                        <td th:text="${company.companyName}">某科技公司</td>
+                        <td th:text="${company.companyIndustry}">软件开发</td>
+                        <td th:text="${company.companyArea}">北京</td>
+                        <td th:text="${company.companySize}">100-500人</td>
+                        <td th:text="${company.companyType}">互联网</td>
+                        <td><span class="tag tag-yellow" th:if="${company.companyState == 0}">待审核</span><span class="tag tag-green" th:if="${company.companyState == 1}">已通过</span><span class="tag tag-red" th:if="${company.companyState == 2 or company.companyState == null}">已拒绝</span></td>
+                        <td><div class="admin-row-actions">
+                            <form th:action="@{/admin/company/approve}" method="post" th:if="${company.companyState != 1}" data-action-form><input type="hidden" name="companyId" th:value="${company.companyId}"><input type="hidden" name="state" value="1"><button type="submit" class="admin-action-btn admin-action-approve" title="通过企业" aria-label="通过企业" data-tooltip="通过企业"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-check"></use></svg></button></form>
+                            <button th:if="${company.companyState == 1}" type="button" class="admin-action-btn admin-action-approve is-complete" title="已通过" aria-label="已通过" aria-disabled="true" data-tooltip="已通过"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-check"></use></svg></button>
+                            <form th:action="@{/admin/company/approve}" method="post" th:if="${company.companyState != 2}" data-action-form><input type="hidden" name="companyId" th:value="${company.companyId}"><input type="hidden" name="state" value="2"><button type="submit" class="admin-action-btn admin-action-reject" title="拒绝企业" aria-label="拒绝企业" data-tooltip="拒绝企业"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-x"></use></svg></button></form>
+                            <button th:if="${company.companyState == 2}" type="button" class="admin-action-btn admin-action-reject is-complete" title="已拒绝" aria-label="已拒绝" aria-disabled="true" data-tooltip="已拒绝"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-x"></use></svg></button>
+                            <form th:action="@{/admin/company/delete}" method="post" data-action-form data-confirm="确定要删除该企业吗？\n\n注意：有职位关联的企业无法删除。"><input type="hidden" name="companyId" th:value="${company.companyId}"><button type="submit" class="admin-action-btn admin-action-delete" title="删除企业" aria-label="删除企业" data-tooltip="删除企业"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-trash"></use></svg></button></form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${page.records == null || page.records.isEmpty()}"><td colspan="8" style="text-align:center;color:#95a5a6;padding:40px;">暂无企业数据</td></tr>
+                </tbody>
+            </table>
+            <div th:if="${page.pages > 1}" class="pagination">
+                <a th:if="${page.current > 1}" th:href="@{/admin/company/list(keyword=${keyword}, area=${area}, companySize=${companySize}, companyType=${companyType}, page=${page.current - 1})}">上一页</a>
+                <span th:if="${page.current <= 1}" class="disabled">上一页</span>
+                <th:block th:each="i : ${#numbers.sequence(1, page.pages)}"><a th:if="${i >= page.current - 2 && i <= page.current + 2}" th:href="@{/admin/company/list(keyword=${keyword}, area=${area}, companySize=${companySize}, companyType=${companyType}, page=${i})}" th:class="${i == page.current ? 'active' : ''}" th:text="${i}">1</a></th:block>
+                <a th:if="${page.current < page.pages}" th:href="@{/admin/company/list(keyword=${keyword}, area=${area}, companySize=${companySize}, companyType=${companyType}, page=${page.current + 1})}">下一页</a>
+                <span th:if="${page.current >= page.pages}" class="disabled">下一页</span>
+            </div>
+            <div class="page-info" th:if="${page.total > 0}">共 <span th:text="${page.total}">0</span> 条记录，第 <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页</div>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+document.querySelectorAll('[data-action-form]').forEach(function(form){form.addEventListener('submit',function(event){var message=form.dataset.confirm;if(message&&!confirm(message)){event.preventDefault();return}if(form.dataset.submitting==='true'){event.preventDefault();return}form.dataset.submitting='true';form.querySelectorAll('button').forEach(function(button){button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true')})})});
+</script>
+</body></html>

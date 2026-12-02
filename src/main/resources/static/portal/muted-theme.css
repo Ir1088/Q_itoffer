@@ -1,0 +1,238 @@
+:root {
+    --navy: #57433d !important;
+    --blue: #b87458 !important;
+    --cyan: #c99678 !important;
+    --ink: #463a36 !important;
+    --bg: #fbf7f4 !important;
+}
+
+.auth-page,
+.login-page {
+    background: linear-gradient(140deg, #57433d, #9b6654) !important;
+}
+
+.auth-visual,
+.login-brand,
+.landing-hero,
+.company-hero {
+    background: linear-gradient(135deg, #6f4c43, #b87458 72%, #c99678) !important;
+}
+
+.primary,
+.completion-progress span,
+.landing-brand > span,
+.member-avatar {
+    background: linear-gradient(90deg, #b87458, #c99678) !important;
+}
+
+.action-btn,
+.upload-button,
+.nav-link:hover,
+.nav-link.active,
+.menu-group a:hover,
+.menu-group a.active,
+.pager .current,
+.industry-list button:hover,
+.industry-list button.active {
+    background: #b87458 !important;
+}
+
+.box button {
+    background: #b87458 !important;
+}
+
+.eyebrow,
+.company-link,
+.detail-link,
+.company-name,
+.step.done,
+.row-actions a,
+.completion-score,
+.section-heading span,
+.material-filename,
+.secondary-btn,
+.switch a,
+.email-tip b,
+.company-mark,
+.hot-job-bottom a,
+.explore-btn,
+.industry-tag,
+.industry-badge,
+a[style*="#f97316"],
+span[style*="#f97316"] {
+    color: #a8654e !important;
+}
+
+.box .switch a {
+    color: #a8654e !important;
+}
+
+.step.done::before,
+.step.done:not(:last-child)::after {
+    background: #c38a6e !important;
+}
+
+.apply-state,
+.count,
+.status,
+.user-dot,
+.company-logo,
+.company-mark,
+.section-heading span {
+    background: #f5e9e3 !important;
+}
+
+.editable-block:hover,
+.editable-block:focus-within {
+    box-shadow: inset 4px 0 #b87458 !important;
+}
+
+.resume-field input:focus,
+.resume-field select:focus,
+.resume-field textarea:focus,
+.auth-form input:focus,
+.login-card input:focus {
+    border-color: #b87458 !important;
+    box-shadow: 0 0 0 3px #b874581a !important;
+}
+
+.landing-hero h1 em,
+.landing-hero p {
+    color: #f7e7de !important;
+}
+
+.landing-numbers div {
+    background: #5c403899 !important;
+}
+
+.landing-numbers small {
+    color: #ead1c4 !important;
+}
+
+.company-photo-grid > article > img {
+    filter: saturate(0.62) brightness(0.97);
+}
+
+/* 展示词条统一小幅增大，保留标题与正文的层级关系 */
+.job-meta,
+.job-desc,
+.job-tags span,
+.card-actions small,
+.application-card p,
+.status,
+.count,
+.breadcrumb,
+.top-user,
+.section-tip,
+.completion-copy,
+.check-item,
+.resume-field,
+.inline-field,
+.material-info small,
+.material-filename,
+.company-facts div,
+.other-job p,
+.fact small,
+.industry-badge,
+.apply-head,
+.apply-row p,
+.step,
+.row-actions a,
+.apply-state {
+    font-size: 13px !important;
+}
+
+.page-head p,
+.section-heading p,
+.landing-header nav,
+.hot-job-company small,
+.hot-job-card > p span,
+.hot-job-bottom small,
+.company-photo-copy p,
+.action-tip p,
+.identity b,
+.nav-link,
+.side-foot a,
+.menu-group a,
+.stats small,
+.stats em,
+.quick a small,
+dl div {
+    font-size: 14px !important;
+}
+
+.panel-title,
+.application-card h3,
+.other-job h3,
+.material-info strong,
+.resume-field input,
+.resume-field select,
+.resume-field textarea {
+    font-size: 15px !important;
+}
+
+.role-note span,
+.brand small,
+.identity small,
+.nav-title,
+.section-heading small,
+.landing-page .section-heading > span,
+.hot-job-company span,
+.company-photo-copy span,
+.company-photo-copy a,
+.login-divider span {
+    font-size: 12px !important;
+}
+
+/* 栏目和卡片下方的说明性正文 */
+.landing-page .section-heading p,
+.page-head p,
+.job-desc {
+    font-size: 15px !important;
+    line-height: 1.8;
+}
+
+.section-tip,
+.completion-copy,
+.material-info small,
+.action-tip p {
+    font-size: 14px !important;
+    line-height: 1.75;
+}
+
+/* Monochrome accent override: former orange accents are now white. */
+:root { --blue:#fff !important; --cyan:#fff !important; }
+.primary,.action-btn,.login-form button,.company-image-form button,.header-search button,.discovery-toolbar button,.home-search button,.job-page-search button,.ai-import-form button,.resume-prompt-card>a{background:#fff !important;color:#000 !important}
+.eyebrow,.form-options a,.auth-switch a,.result-company,.company-result-list a,.profile-register a,.admin-entry,.hot-job-bottom a,.section-heading>a,.job-page-search>a,.result-job-actions a,.discovery-toolbar>a{color:#fff !important}
+.industry-list button:hover,.industry-list button.active,.nav-link:hover,.nav-link.active,.menu-group a:hover,.menu-group a.active{background:#fff !important;border-color:#fff !important;color:#000 !important}
+.profile-toggle,.user-dot,.company-logo,.count,.status,.result-company-mark,.search-count,.category-title>span,.category-panel-heading>div>span,.resume-prompt-icon{background:#fff !important;color:#000 !important}
+.landing-brand>span,.member-avatar,.section-heading p:after,.progress span{background:#fff !important;color:#000 !important}
+.landing-hero,.job-search-hero,.auth-visual,.login-brand{background:#111 !important}
+.landing-hero h1 em,.landing-hero p,.job-search-hero>p,.job-search-hero>span,.visual-copy>p,.visual-stats small{color:#cbd5e1 !important}
+.verification-refresh,.role-note button,.category-tabs button.active,.role-note button:hover,.role-note button.active{background:#fff !important;border-color:#fff !important;color:#000 !important}
+.auth-page,.login-page{background:#000 !important}
+.avatar,.header-register,.hot-job-company span,.result-heading>b,.search-count,.resume-prompt-card li:before{background:#fff !important;color:#000 !important}
+.resume-prompt-card>span,.company-photo-copy a,.ai-import-copy>span{color:#fff !important}
+a[style*="#f97316"],span[style*="#f97316"]{color:#fff !important}
+.quick a:hover,.job-card:hover,.hot-job-card:hover,.result-job-card:hover,.discovery-toolbar input:focus,.discovery-toolbar select:focus,.profile-login input:focus,.login-card input:focus,.auth-form input:focus,.resume-form input:focus,.resume-form textarea:focus,.verification-refresh:hover{border-color:#fff !important;box-shadow:0 0 0 3px #ffffff18}
+.company-hero{background:#111 !important}
+.upload-button,.box button,.pager .current{background:#fff !important;color:#000 !important}
+.company-link,.detail-link,.company-name,.step.done,.row-actions a,.completion-score,.section-heading span,.material-filename,.secondary-btn,.switch a,.email-tip b,.company-mark,.industry-tag,.industry-badge,.company-mark{color:#fff !important}
+.apply-state,.landing-numbers div{background:#111 !important;color:#fff !important}
+.completion-progress span,.step.done::before,.step.done:not(:last-child)::after{background:#fff !important}
+.editable-block:hover,.editable-block:focus-within{box-shadow:inset 4px 0 #fff !important}
+.section-heading span,.company-mark{background:#fff !important;color:#000 !important}
+
+/* Brighten secondary copy and make all account/operation links white. */
+body p,body small,body .muted,body .breadcrumb,body .job-meta,body .job-desc,body .empty,
+body .section-heading p,body .result-heading p,body .category-title p,
+body .category-panel-heading p,body .company-photo-copy p,
+body .landing-numbers small,body .visual-stats small{color:#e5e7eb !important}
+.personal-account-name,.personal-account-nav>a,.personal-account-nav .personal-logout,
+.profile-links>a,.profile-links .profile-logout,.side-foot a,.nav-link,.menu-group a,
+.user-box a,.member-actions>a:not(.primary),.personal-logout{color:#fff !important}
+.member-actions .logout-link{color:#fff !important;background:#111 !important;border-color:#fff !important}
+.personal-account-nav>a:hover,.personal-account-nav>a.active,
+.profile-links>a:hover,.landing-nav a:hover,.landing-nav a.active{background:#fff !important;color:#000 !important}
+.landing-hero h1 em{color:#fff !important}
+.landing-hero p,.job-search-hero>p,.job-search-hero>span,.visual-copy>p,.visual-stats small{color:#e5e7eb !important}

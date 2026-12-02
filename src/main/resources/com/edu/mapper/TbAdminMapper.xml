@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TbAdminMapper">
+
+    <resultMap id="BaseResultMap" type="com.edu.entity.TbAdmin">
+            <id property="adminId" column="ADMIN_ID" />
+            <result property="adminName" column="ADMIN_NAME" />
+            <result property="adminStatus" column="ADMIN_STATUS" />
+            <result property="adminPwd" column="ADMIN_PWD" />
+            <result property="userId" column="USER_ID" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ADMIN_ID,ADMIN_NAME,ADMIN_STATUS,ADMIN_PWD,USER_ID
+    </sql>
+</mapper>

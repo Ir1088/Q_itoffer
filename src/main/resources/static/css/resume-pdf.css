@@ -1,0 +1,131 @@
+@page {
+    size: A4;
+    margin: 16mm 15mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    color: #1f2937;
+    background: #ffffff;
+    font-family: "ResumeCJK", "Microsoft YaHei", "SimSun", sans-serif;
+    font-size: 11pt;
+    line-height: 1.55;
+}
+
+.resume-pdf {
+    width: 100%;
+}
+
+.pdf-head {
+    display: table;
+    width: 100%;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #243d56;
+    page-break-inside: avoid;
+}
+
+.pdf-head > div {
+    display: table-cell;
+    vertical-align: top;
+}
+
+.pdf-head h1 {
+    margin: 0 0 7px;
+    color: #111827;
+    font-size: 25pt;
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+.pdf-head p {
+    margin: 0;
+    color: #315a76;
+    font-size: 12pt;
+    font-weight: 700;
+}
+
+.pdf-avatar {
+    display: table-cell;
+    width: 25mm;
+    height: 32mm;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+}
+
+.pdf-contact {
+    padding: 9px 0 4px;
+    color: #334155;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+.pdf-contact span {
+    display: inline-block;
+    margin: 0 12px 4px 0;
+    white-space: nowrap;
+}
+
+.pdf-section {
+    padding-top: 9px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+
+.pdf-section h2 {
+    margin: 0 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #cbd5e1;
+    color: #111827;
+    font-size: 12.5pt;
+    line-height: 1.25;
+    font-weight: 800;
+    page-break-after: avoid;
+}
+
+.pdf-section p {
+    margin: 0 0 4px;
+    color: #263445;
+}
+
+.pdf-section ul {
+    margin: 0 0 2px;
+    padding-left: 15px;
+}
+
+.pdf-section li {
+    margin: 0 0 3px;
+    padding-left: 2px;
+}
+
+.pdf-item {
+    page-break-inside: avoid;
+}
+
+.pdf-item-title {
+    display: table;
+    width: 100%;
+    margin-bottom: 3px;
+}
+
+.pdf-item-title strong {
+    display: table-cell;
+    color: #111827;
+    font-size: 11pt;
+}
+
+.pdf-item-title span {
+    display: table-cell;
+    color: #64748b;
+    font-size: 9.5pt;
+    text-align: right;
+    white-space: nowrap;
+}

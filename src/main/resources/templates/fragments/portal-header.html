@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="portalHeader(activeMenu, showCitySelector)">
+<header class="landing-header portal-header">
+    <a class="landing-brand" th:href="@{/}">
+        <span>Q</span>
+        <div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div>
+    </a>
+    <button th:if="${showCitySelector}" class="portal-city-trigger" type="button"
+            data-city-open aria-haspopup="dialog" aria-controls="cityPickerModal">
+        <span class="portal-city-pin">●</span>
+        <span th:text="${currentCity ?: '全国'}">全国</span>
+        <small>切换</small>
+    </button>
+    <nav class="landing-nav" aria-label="顶部导航">
+        <a th:classappend="${activeMenu == 'home'} ? 'active'"
+           th:attr="aria-current=${activeMenu == 'home'} ? 'page' : null" th:href="@{/}">首页</a>
+        <a th:classappend="${activeMenu == 'jobs'} ? 'active'"
+           th:attr="aria-current=${activeMenu == 'jobs'} ? 'page' : null" th:href="@{/jobs}">职位</a>
+        <a th:classappend="${activeMenu == 'categories'} ? 'active'" th:href="@{/#categories}">职位分类</a>
+        <a th:classappend="${activeMenu == 'companies'} ? 'active'" th:href="@{/#companies}">热门企业</a>
+    </nav>
+</header>
+<div th:if="${showCitySelector}" id="cityPickerModal" class="city-picker-overlay" data-city-modal hidden>
+    <section class="city-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="cityPickerTitle">
+        <div class="city-picker-head">
+            <div>
+                <h2 id="cityPickerTitle">选择工作城市</h2>
+                <p>城市会同步筛选职位与企业结果</p>
+            </div>
+            <button class="city-picker-close" type="button" data-city-close aria-label="关闭城市选择">×</button>
+        </div>
+        <div class="city-picker-tools">
+            <label for="citySearchInput">直接搜索</label>
+            <input id="citySearchInput" type="search" autocomplete="off" placeholder="输入城市名称">
+        </div>
+        <div class="city-picker-body">
+            <section class="city-hot-group">
+                <h3>热门城市</h3>
+                <div class="city-chip-grid">
+                    <button type="button" th:each="cityName:${cityHotList}"
+                            th:text="${cityName}" th:attr="data-city-value=${cityName}"
+                            th:classappend="${cityName == currentCity} ? 'active'">成都</button>
+                </div>
+            </section>
+            <section class="city-province-list" aria-label="按省份浏览城市">
+                <article th:each="group:${cityProvinceGroups}">
+                    <h3 th:text="${group.province()}">省份</h3>
+                    <div>
+                        <button type="button" th:each="cityName:${group.cities()}"
+                                th:text="${cityName}" th:attr="data-city-value=${cityName}"
+                                th:classappend="${cityName == currentCity} ? 'active'">城市</button>
+                    </div>
+                </article>
+                <p class="city-picker-empty" hidden>没有找到匹配城市</p>
+            </section>
+        </div>
+    </section>
+</div>
+</th:block>
+</body>
+</html>

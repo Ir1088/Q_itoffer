@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TbResumeBasicinfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.edu.entity.TbResumeBasicinfo">
+        <id property="basicinfoId" column="BASICINFO_ID" />
+        <result property="applicantId" column="APPLICANT_ID" />
+        <result property="realname" column="REALNAME" />
+        <result property="gender" column="GENDER" />
+        <result property="birthday" column="BIRTHDAY" />
+        <result property="currentLoc" column="CURRENT_LOC" />
+        <result property="residentLoc" column="RESIDENT_LOC" />
+        <result property="telephone" column="TELEPHONE" />
+        <result property="email" column="EMAIL" />
+        <result property="jobIntension" column="JOB_INTENSION" />
+        <result property="careerCategory" column="CAREER_CATEGORY" />
+        <result property="personalAdvantage" column="PERSONAL_ADVANTAGE" />
+        <result property="jobExperience" column="JOB_EXPERIENCE" />
+        <result property="educationSchool" column="EDUCATION_SCHOOL" />
+        <result property="educationLevel" column="EDUCATION_LEVEL" />
+        <result property="educationMajor" column="EDUCATION_MAJOR" />
+        <result property="educationStart" column="EDUCATION_START" />
+        <result property="educationEnd" column="EDUCATION_END" />
+        <result property="projectExperience" column="PROJECT_EXPERIENCE" />
+        <result property="qualificationAttachment" column="QUALIFICATION_ATTACHMENT" />
+        <result property="qualificationOriginalName" column="QUALIFICATION_ORIGINAL_NAME" />
+        <result property="trainingAttachment" column="TRAINING_ATTACHMENT" />
+        <result property="trainingOriginalName" column="TRAINING_ORIGINAL_NAME" />
+        <result property="skillsAttachment" column="SKILLS_ATTACHMENT" />
+        <result property="skillsOriginalName" column="SKILLS_ORIGINAL_NAME" />
+        <result property="resumeAttachment" column="RESUME_ATTACHMENT" />
+        <result property="attachmentOriginalName" column="ATTACHMENT_ORIGINAL_NAME" />
+        <result property="headShot" column="HEAD_SHOT" />
+    </resultMap>
+
+    <!--suppress SqlNoDataSourceInspection, SqlDialectInspection -->
+    <sql id="Base_Column_List">
+        BASICINFO_ID,APPLICANT_ID,REALNAME,GENDER,BIRTHDAY,CURRENT_LOC,
+        RESIDENT_LOC,TELEPHONE,EMAIL,JOB_INTENSION,CAREER_CATEGORY,PERSONAL_ADVANTAGE,JOB_EXPERIENCE,
+        EDUCATION_SCHOOL,EDUCATION_LEVEL,EDUCATION_MAJOR,EDUCATION_START,EDUCATION_END,
+        PROJECT_EXPERIENCE,QUALIFICATION_ATTACHMENT,QUALIFICATION_ORIGINAL_NAME,TRAINING_ATTACHMENT,TRAINING_ORIGINAL_NAME,
+        SKILLS_ATTACHMENT,SKILLS_ORIGINAL_NAME,RESUME_ATTACHMENT,ATTACHMENT_ORIGINAL_NAME,HEAD_SHOT
+    </sql>
+
+    <select id="selectResumePage" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM tb_resume_basicinfo
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (REALNAME LIKE CONCAT('%', #{keyword}, '%')
+                     OR EMAIL LIKE CONCAT('%', #{keyword}, '%')
+                     OR EDUCATION_SCHOOL LIKE CONCAT('%', #{keyword}, '%')
+                     OR JOB_INTENSION LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="educationLevel != null and educationLevel != ''">
+                AND EDUCATION_LEVEL = #{educationLevel}
+            </if>
+            <if test="gender != null and gender != ''">
+                AND GENDER = #{gender}
+            </if>
+        </where>
+        ORDER BY BASICINFO_ID DESC
+    </select>
+</mapper>

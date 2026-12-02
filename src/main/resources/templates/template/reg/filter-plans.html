@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>筛选方案 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-9')}">
+</head>
+<body class="personal-page applicant-applications-page job-filter-plan-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a class="active" th:href="@{/applicant/filter-plans}">筛选方案</a><a th:href="@{/applicant/batch-applications}">批量投递</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a><a class="nav-link active" th:href="@{/applicant/filter-plans}"><i>◎</i><span>筛选方案</span></a><a class="nav-link" th:href="@{/applicant/batch-applications}"><i>⇥</i><span>批量投递</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>⌘</i><span>密码修改</span></a></nav>
+        <div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <header class="app-top"><b>求职中心 <span class="breadcrumb">/ 筛选方案</span></b><div class="top-user"><span class="user-dot">求</span><span th:text="${userEmail}"></span></div></header>
+        <main class="workspace">
+            <section class="page-head applicant-status-head filter-plan-head">
+                <div><h1>职位筛选方案</h1><p>保存常用筛选条件，快速预览符合条件且尚未投递的职位。</p></div>
+                <a class="filter-primary-link" th:href="@{/applicant/filter-plans/new}">新增方案</a>
+            </section>
+            <div class="alert success" th:if="${message}" th:text="${message}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <section class="filter-plan-grid" th:if="${!#lists.isEmpty(plans)}">
+                <article class="filter-plan-card" th:each="plan:${plans}">
+                    <header>
+                        <div><h2 th:text="${plan.planName}">后端开发方案</h2><p><span th:text="${#strings.isEmpty(plan.targetCity) ? '全国' : plan.targetCity}">成都</span><span th:if="${!#strings.isEmpty(plan.industry)}" th:text="${' · ' + plan.industry}"></span><span th:if="${!#strings.isEmpty(plan.jobCategory)}" th:text="${' · ' + plan.jobCategory}"></span></p></div>
+                        <div class="filter-badges"><span th:if="${plan.defaultPlan}">默认</span><span th:if="${!plan.enabled}" class="muted">停用</span></div>
+                    </header>
+                    <div class="filter-plan-actions">
+                        <a th:href="@{/applicant/filter-plans/{id}/results(id=${plan.id})}">预览匹配</a>
+                        <a class="choose-plan" th:href="@{/applicant/filter-plans/{id}/results(id=${plan.id})}">选择此方案</a>
+                        <a th:href="@{/applicant/filter-plans/{id}/edit(id=${plan.id})}">编辑</a>
+                        <form method="post" th:action="@{/applicant/filter-plans/{id}/default(id=${plan.id})}" th:if="${!plan.defaultPlan}"><button type="submit">设为默认</button></form>
+                        <form method="post" th:action="@{/applicant/filter-plans/{id}/enabled(id=${plan.id})}"><input type="hidden" name="enabled" th:value="${!plan.enabled}"><button type="submit" th:text="${plan.enabled ? '停用' : '启用'}">停用</button></form>
+                        <form method="post" th:action="@{/applicant/filter-plans/{id}/copy(id=${plan.id})}"><button type="submit">复制</button></form>
+                        <form method="post" th:action="@{/applicant/filter-plans/{id}/delete(id=${plan.id})}" onsubmit="return confirm('确定删除这个筛选方案吗？')"><button class="danger" type="submit">删除</button></form>
+                    </div>
+                </article>
+            </section>
+            <section class="panel empty filter-empty" th:if="${#lists.isEmpty(plans)}">
+                <h2>还没有筛选方案</h2>
+                <p>可以先创建一个“城市 + 岗位关键词 + 排除词”的组合，后续批量申请前就能先预览匹配结果。</p>
+                <a class="filter-primary-link" th:href="@{/applicant/filter-plans/new}">创建第一个方案</a>
+            </section>
+        </main>
+    </div>
+</div>
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+</body>
+</html>

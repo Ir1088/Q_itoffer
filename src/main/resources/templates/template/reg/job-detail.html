@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <script defer th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title th:text="|${job.jobName} - Q-ITOffer|">职位详情</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260727-3')}">
+    <style>.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.fact small,.fact b{display:block}.wide{width:100%;display:block;text-align:center;margin-top:10px}@media(max-width:850px){.detail-grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}</style>
+</head>
+<body class="personal-page job-detail-page"><header class="personal-header"><a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a><nav class="landing-nav"><a th:href="@{/}">首页</a><a class="active" th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav><div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div></header><div class="app-shell">
+<aside class="side"><a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a><div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div><nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>⌂</i><span>返回首页</span></a><a class="nav-link" th:href="@{/applicant/resume}"><i>▤</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>◷</i><span>申请状态</span></a></nav><div class="side-foot"><a th:href="@{/logout}">← 退出登录</a></div></aside>
+<div class="app-main"><header class="app-top"><b>首页职位 <span class="breadcrumb">/ 职位详情</span></b><div class="top-user"><span class="user-dot">求</span><span th:text="${userEmail}"></span></div></header>
+<main class="workspace"><p><a class="detail-back-link" th:href="@{/jobs}">← 返回职位列表</a></p><div class="detail-grid"><section>
+    <article class="panel detail-hero"><span class="eyebrow">正在招聘</span><h1 th:text="${job.jobName}"></h1><div class="detail-salary" th:text="${job.jobSalary}"></div><div class="facts"><div class="fact"><small>工作地点</small><b th:text="${job.jobArea}"></b></div><div class="fact"><small>招聘人数</small><b th:text="|${job.jobHiringnum} 人|"></b></div><div class="fact"><small>截止日期</small><b th:text="${job.jobEndtime==null?'长期招聘':#dates.format(job.jobEndtime,'yyyy-MM-dd')}"></b></div></div><form class="greeting-apply-form" method="post" th:action="@{/applicant/apply}"><input type="hidden" name="jobId" th:value="${job.jobId}"><section class="greeting-preview-box"><div class="greeting-preview-head"><div><b>投递附言</b><small>投递前预览变量替换后的内容</small></div><a th:href="@{/applicant/greeting-templates}">管理模板</a></div><label th:if="${!#lists.isEmpty(greetingTemplates)}">选择模板<select name="greetingTemplateId" id="greetingTemplateSelect" th:attr="data-job-id=${job.jobId}"><option th:each="tpl:${greetingTemplates}" th:value="${tpl.id}" th:selected="${defaultGreetingTemplate != null and tpl.id == defaultGreetingTemplate.id}" th:text="${tpl.templateName + (tpl.defaultTemplate ? '（默认）' : '')}">模板</option></select></label><p class="match-empty" th:if="${#lists.isEmpty(greetingTemplates)}">还没有附言模板，投递时不会附带附言。</p><textarea id="greetingPreviewText" readonly th:text="${greetingPreview}" placeholder="选择模板后展示预览内容"></textarea></section><button class="action-btn">立即申请该职位</button></form></article>
+    <article class="panel detail-section"><h2 class="panel-title">职位描述</h2><p class="detail-copy" th:text="${job.jobDesc}"></p></article>
+</section><aside class="panel company-box" th:if="${company != null}"><div class="company-mark" th:text="${#strings.substring(company.companyName,0,1)}"></div><h2 th:text="${company.companyName}"></h2><span class="industry-badge" th:text="${company.companyIndustry}">所属行业</span><p class="job-meta" th:text="${company.companyArea + ' · ' + company.companySize}"></p><p class="job-meta" th:text="${company.companyType}"></p><a class="action-btn wide" th:href="@{/applicant/companies/{id}(id=${company.companyId})}">查看企业及其他岗位</a></aside></div></main>
+</div></div><script>
+(function(){
+    var select=document.getElementById('greetingTemplateSelect');
+    var preview=document.getElementById('greetingPreviewText');
+    if(!select||!preview){return}
+    select.addEventListener('change',function(){
+        var templateId=select.value;
+        var jobId=select.dataset.jobId;
+        fetch('/applicant/greeting-templates/preview?templateId='+encodeURIComponent(templateId)+'&jobId='+encodeURIComponent(jobId),{headers:{'Accept':'application/json'}})
+            .then(function(response){return response.ok?response.json():{content:''}})
+            .then(function(data){preview.value=data.content||''})
+            .catch(function(){preview.value='附言预览失败，请稍后重试。'})
+    })
+})();
+</script></body></html>

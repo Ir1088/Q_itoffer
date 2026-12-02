@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>简历查询 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/icon-sprite :: action-icons}"></th:block>
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">简历查询</div>
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+        <div class="card">
+            <div class="toolbar">
+                <form class="search-bar" th:action="@{/admin/resume/list}" method="get" style="gap:10px;">
+                    <input type="text" name="keyword" th:value="${keyword}" placeholder="搜索姓名、邮箱、毕业院校、求职岗位..." style="width:240px;">
+                    <select name="educationLevel" style="padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(3,3,6,.72);color:#e5e7eb;"><option value="">全部学历</option><option value="高中" th:selected="${educationLevel == '高中'}">高中</option><option value="大专" th:selected="${educationLevel == '大专'}">大专</option><option value="本科" th:selected="${educationLevel == '本科'}">本科</option><option value="硕士" th:selected="${educationLevel == '硕士'}">硕士</option><option value="博士" th:selected="${educationLevel == '博士'}">博士</option></select>
+                    <select name="gender" style="padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(3,3,6,.72);color:#e5e7eb;"><option value="">全部性别</option><option value="男" th:selected="${gender == '男'}">男</option><option value="女" th:selected="${gender == '女'}">女</option></select>
+                    <button type="submit" class="btn btn-primary">搜索</button>
+                </form>
+                <form th:action="@{/admin/resume/batchDelete}" method="post" id="batchDeleteForm" onsubmit="return batchDeleteConfirm()"><button type="submit" class="btn btn-danger">批量删除</button></form>
+            </div>
+            <table>
+                <thead><tr><th><input type="checkbox" id="selectAll" onchange="toggleAll(this)"></th><th>ID</th><th>姓名</th><th>性别</th><th>邮箱</th><th>毕业院校</th><th>学历</th><th>求职岗位</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="resume : ${page.records}">
+                        <td><input type="checkbox" name="ids" th:value="${resume.basicinfoId}" class="item-check"></td>
+                        <td th:text="${resume.basicinfoId}">1</td><td th:text="${resume.realname}">张三</td><td th:text="${resume.gender}">男</td>
+                        <td th:text="${resume.email}">test@test.com</td><td th:text="${resume.educationSchool}">清华大学</td>
+                        <td th:text="${resume.educationLevel}">本科</td><td th:text="${resume.jobIntension}">Java开发</td>
+                        <td><div class="admin-row-actions">
+                            <a th:href="@{/admin/resume/detail(basicinfoId=${resume.basicinfoId})}" class="admin-action-btn admin-action-view" title="查看详情" aria-label="查看详情" data-tooltip="查看详情"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-eye"></use></svg></a>
+                            <form th:action="@{/admin/resume/delete}" method="post" data-action-form data-confirm="确定要删除该简历吗？"><input type="hidden" name="basicinfoId" th:value="${resume.basicinfoId}"><button type="submit" class="admin-action-btn admin-action-delete" title="删除" aria-label="删除" data-tooltip="删除"><svg width="20" height="20" aria-hidden="true"><use href="#admin-action-trash"></use></svg></button></form>
+                        </div></td>
+                    </tr>
+                    <tr th:if="${page.records == null || page.records.isEmpty()}"><td colspan="9" style="text-align:center;color:#95a5a6;padding:40px;">暂无简历数据</td></tr>
+                </tbody>
+            </table>
+            <div th:if="${page.pages > 1}" class="pagination">
+                <a th:if="${page.current > 1}" th:href="@{/admin/resume/list(keyword=${keyword}, educationLevel=${educationLevel}, gender=${gender}, page=${page.current - 1})}">上一页</a>
+                <span th:if="${page.current <= 1}" class="disabled">上一页</span>
+                <th:block th:each="i : ${#numbers.sequence(1, page.pages)}"><a th:if="${i >= page.current - 2 && i <= page.current + 2}" th:href="@{/admin/resume/list(keyword=${keyword}, educationLevel=${educationLevel}, gender=${gender}, page=${i})}" th:class="${i == page.current ? 'active' : ''}" th:text="${i}">1</a></th:block>
+                <a th:if="${page.current < page.pages}" th:href="@{/admin/resume/list(keyword=${keyword}, educationLevel=${educationLevel}, gender=${gender}, page=${page.current + 1})}">下一页</a>
+                <span th:if="${page.current >= page.pages}" class="disabled">下一页</span>
+            </div>
+            <div class="page-info" th:if="${page.total > 0}">共 <span th:text="${page.total}">0</span> 条记录，第 <span th:text="${page.current}">1</span>/<span th:text="${page.pages}">1</span> 页</div>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+    function toggleAll(source){document.querySelectorAll('.item-check').forEach(cb=>cb.checked=source.checked)}
+    function batchDeleteConfirm(){var checked=document.querySelectorAll('.item-check:checked');if(checked.length===0){alert('请先选择要删除的简历！');return false}checked.forEach(function(cb){var input=document.createElement('input');input.type='hidden';input.name='ids';input.value=cb.value;document.getElementById('batchDeleteForm').appendChild(input)});return confirm('确定要删除选中的 '+checked.length+' 条简历吗？')}
+    document.querySelectorAll('[data-action-form]').forEach(function(form){form.addEventListener('submit',function(event){var message=form.dataset.confirm;if(message&&!confirm(message)){event.preventDefault();return}if(form.dataset.submitting==='true'){event.preventDefault();return}form.dataset.submitting='true';form.querySelectorAll('button').forEach(function(button){button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true')})})});
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>个人资料 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">修改信息</div>
+        <div class="card" style="max-width:620px;">
+            <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+            <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+            <form th:action="@{/admin/profile/update}" method="post" class="form-horizontal" onsubmit="return validateForm()">
+                <div class="form-row"><label class="form-label">登录名称</label><input type="text" name="userLogname" th:value="${user.userLogname}" class="form-control" required placeholder="test"></div>
+                <div class="form-row required"><label class="form-label">真实姓名</label><input type="text" name="userRealname" th:value="${user.userRealname}" class="form-control" required placeholder="test"></div>
+                <div class="form-row required"><label class="form-label">邮箱</label><input type="email" name="userEmail" th:value="${user.userEmail}" class="form-control" required placeholder="test@test.com"></div>
+                <div class="form-row"><label class="form-label">用户角色</label><input type="text" class="form-control" th:value="${roleName}" readonly></div>
+                <div class="form-row"><label class="form-label">用户状态</label><input type="text" class="form-control" th:value="${user.userState == null || user.userState == 0 ? '启用' : '禁用'}" readonly></div>
+                <div class="form-submit"><button type="submit" class="btn btn-primary btn-submit">修改</button></div>
+            </form>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+    function validateForm() {
+        var email = document.querySelector('input[name="userEmail"]');
+        if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { alert('邮箱格式不正确，请重新输入！'); email.focus(); return false; }
+        alert('修改成功！');
+        return true;
+    }
+</script>
+</body></html>

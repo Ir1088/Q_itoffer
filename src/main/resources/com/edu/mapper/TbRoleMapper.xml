@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TbRoleMapper">
+
+    <resultMap id="BaseResultMap" type="com.edu.entity.TbRole">
+            <id property="roleId" column="ROLE_ID" />
+            <result property="roleName" column="ROLE_NAME" />
+            <result property="roleState" column="ROLE_STATE" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ROLE_ID,ROLE_NAME,ROLE_STATE
+    </sql>
+</mapper>

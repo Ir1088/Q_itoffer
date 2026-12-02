@@ -1,0 +1,388 @@
+﻿<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>我的简历 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-resume-actions')}">
+</head>
+<body class="personal-page resume-editor-page">
+<header class="personal-header">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav" aria-label="主导航"><a th:href="@{/}">首页</a><a th:href="@{/jobs}">职位</a><a th:href="@{/#categories}">职位分类</a><a th:href="@{/#companies}">热门企业</a></nav>
+    <div class="personal-account-nav"><span class="personal-account-name" th:text="${userEmail}">求职者账号</span><a class="active" th:href="@{/applicant/resume}">我的简历</a><a th:href="@{/applicant/applications}">申请状态</a><a th:href="@{/applicant/job-invitations}">职位邀请</a><a th:href="@{/account/password}">修改密码</a><a class="personal-logout" th:href="@{/logout}">退出登录</a></div>
+</header>
+<div class="app-shell">
+    <aside class="side resume-workbench-side">
+        <a class="brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>求职者工作台</small></div></a>
+        <div class="identity"><small>当前身份 · 求职者</small><b th:text="${userEmail}"></b></div>
+        <nav><div class="nav-title">个人功能</div><a class="nav-link" th:href="@{/}"><i>↩</i><span>返回首页</span></a><a class="nav-link active" th:href="@{/applicant/resume}"><i>▣</i><span>我的简历</span></a><a class="nav-link" th:href="@{/applicant/applications}"><i>●</i><span>申请状态</span></a><a class="nav-link" th:href="@{/applicant/job-invitations}"><i>✉</i><span>职位邀请</span></a><div class="nav-title">账号管理</div><a class="nav-link" th:href="@{/account/password}"><i>↻</i><span>密码修改</span></a></nav>
+        <div class="side-foot"><a th:href="@{/logout}">→ 退出登录</a></div>
+    </aside>
+    <div class="app-main">
+        <header class="app-top"><b>求职中心 <span class="breadcrumb">/ 我的简历</span></b><div class="top-user"><span class="user-dot">求</span><span th:text="${userEmail}"></span></div></header>
+        <main class="workspace">
+            <section class="resume-hero">
+                <div>
+                    <h1>编辑在线简历</h1>
+                    <p>完善简历信息，提高职位匹配与企业关注度。保存后企业将看到最新内容。</p>
+                </div>
+                <div class="hero-progress" aria-label="简历完成度">
+                    <b th:text="${resumeCompletion + '%'}">0%</b>
+                    <span>当前简历完成度</span>
+                </div>
+            </section>
+
+            <div class="alert success" th:if="${message}" th:text="${message}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <section class="ai-import-card">
+                <div class="ai-import-copy">
+                    <span>智能导入</span>
+                    <h2>已有简历文件？使用 AI 自动填充</h2>
+                    <p>上传 PDF、DOC 或 DOCX，系统会提取文字并识别为当前表单内容。识别后请检查字段，再点击保存简历确认写入。</p>
+                </div>
+                <form class="ai-import-form" method="post" enctype="multipart/form-data" th:action="@{/applicant/resume/ai-import}">
+                    <label for="aiResumeFile">选择简历文件</label>
+                    <div class="ai-import-row">
+                        <input id="aiResumeFile" type="file" name="resumeFile" accept=".pdf,.doc,.docx" required>
+                        <button id="aiImportButton" type="submit">AI 识别并填充</button>
+                    </div>
+                    <small>支持 PDF、DOC、DOCX，文件不超过 10MB。</small>
+                </form>
+            </section>
+
+            <div class="resume-workbench">
+                <div class="resume-form-column">
+                <form id="resumeForm" class="resume-sheet" method="post" enctype="multipart/form-data" th:action="@{/applicant/resume}" th:object="${resume}" th:data-basicinfo-id="${resume.basicinfoId}">
+                    <section id="basic-card" class="resume-identity editable-block">
+                        <div>
+                            <label class="avatar-picker" for="avatarFile" title="上传头像">
+                                <img id="avatarPreview" class="avatar" th:if="${resume.headShot != null and !#strings.isEmpty(resume.headShot)}" th:src="@{'/applicant/avatar/' + ${resume.headShot}}" alt="个人头像">
+                                <span id="avatarPlaceholder" class="avatar-placeholder" th:unless="${resume.headShot != null and !#strings.isEmpty(resume.headShot)}">人</span>
+                                <span class="avatar-overlay">上传头像</span>
+                            </label>
+                            <input id="avatarFile" class="avatar-input" type="file" name="avatarFile" accept="image/*">
+                            <p class="avatar-help">支持 JPG、PNG 等图片格式。</p>
+                        </div>
+                        <div class="identity-fields">
+                            <label class="headline-label" for="realname">姓名 <span class="required-marker" aria-hidden="true">*</span></label>
+                            <input id="realname" class="headline-input" th:field="*{realname}" placeholder="请输入姓名">
+                            <div class="identity-meta">
+                                <label class="inline-field" for="educationEnd">毕业时间 <input id="educationEnd" type="date" th:field="*{educationEnd}"></label>
+                                <label class="inline-field" for="educationLevel">学历 <select id="educationLevel" th:field="*{educationLevel}"><option value="">选择学历</option><option value="高中">高中</option><option value="大专">大专</option><option value="本科">本科</option><option value="硕士">硕士</option><option value="博士">博士</option><option value="其他">其他</option></select></label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="contact-section" class="editable-block">
+                        <div class="section-heading"><span>联</span><div><h2>联系方式与基本资料</h2><small>让企业可以及时联系你。</small></div><span class="section-state">基础必填</span></div>
+                        <div class="resume-grid">
+                            <label class="resume-field" for="telephone">联系电话 <input id="telephone" th:field="*{telephone}" placeholder="请输入手机号"></label>
+                            <label class="resume-field" for="email">联系邮箱 <input id="email" type="email" th:field="*{email}" placeholder="用于接收面试通知"></label>
+                            <label class="resume-field" for="currentLoc">现居地 <input id="currentLoc" th:field="*{currentLoc}" placeholder="如：四川成都"></label>
+                            <label class="resume-field" for="residentLoc">户籍所在地 <input id="residentLoc" th:field="*{residentLoc}" placeholder="请输入户籍所在地"></label>
+                            <label class="resume-field" for="gender">性别 <select id="gender" th:field="*{gender}"><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select></label>
+                            <label class="resume-field" for="birthday">出生日期 <input id="birthday" type="date" th:field="*{birthday}"></label>
+                        </div>
+                    </section>
+
+                    <section id="advantage-section" class="editable-block">
+                        <div class="section-heading"><span>优</span><div><h2>个人优势</h2><small>突出你的能力、经验和适合岗位的理由。</small></div><span class="section-state">建议填写</span></div>
+                        <label class="resume-field full" for="personalAdvantage">优势描述 <textarea id="personalAdvantage" class="large" th:field="*{personalAdvantage}" placeholder="例如：3 年 Java 开发经验，擅长 Spring Boot、数据库设计和团队协作……"></textarea></label>
+                    </section>
+
+                    <section id="expectation-section" class="editable-block">
+                        <div class="section-heading"><span>岗</span><div><h2>求职意向</h2><small>告诉企业你的职位方向和职业类型。</small></div><span class="section-state">匹配关键</span></div>
+                        <div class="resume-grid">
+                            <label class="resume-field" for="jobIntension">期望职位 <input id="jobIntension" th:field="*{jobIntension}" placeholder="如：Java 开发工程师"></label>
+                            <label class="resume-field" for="careerCategory">职业类型 <select id="careerCategory" th:field="*{careerCategory}"><option value="">请选择职业类型</option><option th:each="category:${careerCategories}" th:value="${category}" th:text="${category}"></option></select></label>
+                        </div>
+                    </section>
+
+                    <section id="work-section" class="editable-block">
+                        <div class="section-heading"><span>工</span><div><h2>实习或工作经历</h2><small>建议按时间倒序填写公司、职位、职责与成果。</small></div><span class="section-state">可选</span></div>
+                        <label class="resume-field full" for="jobExperience">经历内容 <textarea id="jobExperience" class="large" th:field="*{jobExperience}" placeholder="公司 / 职位 / 任职时间 / 工作职责 / 量化成果"></textarea></label>
+                    </section>
+
+                    <section id="project-section" class="editable-block">
+                        <div class="section-heading"><span>项</span><div><h2>项目经历</h2><small>写清项目背景、个人职责、使用技术和最终成果。</small></div><span class="section-state">加分项</span></div>
+                        <label class="resume-field full" for="projectExperience">项目内容 <textarea id="projectExperience" class="large" th:field="*{projectExperience}" placeholder="项目名称 / 项目时间 / 项目描述 / 个人职责 / 项目成果"></textarea></label>
+                    </section>
+
+                    <section id="education-section" class="editable-block">
+                        <div class="section-heading"><span>教</span><div><h2>教育经历</h2><small>填写最近一段主要教育经历。</small></div><span class="section-state">基础必填</span></div>
+                        <div class="resume-grid">
+                            <label class="resume-field" for="educationSchool">毕业院校 <input id="educationSchool" th:field="*{educationSchool}" placeholder="如：四川大学"></label>
+                            <label class="resume-field" for="educationMajor">所学专业 <input id="educationMajor" th:field="*{educationMajor}" placeholder="如：软件工程"></label>
+                            <label class="resume-field" for="educationStart">入学日期 <input id="educationStart" type="date" th:field="*{educationStart}"></label>
+                            <div class="resume-field"><span>毕业日期与学历</span><p class="section-tip">已在顶部基本信息中编辑。</p></div>
+                        </div>
+                    </section>
+
+                    <section id="certificate-section" class="editable-block">
+                        <div class="section-heading"><span>证</span><div><h2>资格证书</h2><small>职业资格、语言证书及行业认证，右侧预览会同步展示。</small></div><span class="section-state">可选</span></div>
+                        <label class="resume-field full" for="certificateSummary">证书内容 <textarea id="certificateSummary" class="medium" data-resume-key="certificates" placeholder="例如：大学英语六级 / 软件设计师 / 普通话二级甲等 / 蓝桥杯省赛二等奖"></textarea></label>
+                        <div class="material-upload"><div class="material-info"><strong>上传资格证书</strong><small>支持 PDF、DOC、DOCX、JPG、PNG，文件不超过 10MB。</small><div class="material-filename" th:if="${!#strings.isEmpty(resume.qualificationOriginalName)}" th:text="${resume.qualificationOriginalName}"></div></div><div class="material-controls"><label class="upload-button" for="qualificationFile">上传附件</label><input id="qualificationFile" class="section-file-input" type="file" name="qualificationFile" data-type="qualification" data-title="资格证书" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><button id="previewNew-qualification" class="secondary-btn" type="button" hidden>预览待上传</button><button class="secondary-btn saved-preview" type="button" th:if="${qualificationPreviewable}" data-preview-url="/applicant/resume/section-attachment/qualification/preview" data-title="资格证书">小窗预览</button><a class="secondary-btn" th:if="${!#strings.isEmpty(resume.qualificationAttachment)}" th:href="@{/applicant/resume/section-attachment/qualification/download}">下载</a></div></div>
+                    </section>
+
+                    <section id="training-section" class="editable-block">
+                        <div class="section-heading"><span>训</span><div><h2>培训经历</h2><small>课程、训练营或企业培训证明，建议写清课程主题和成果。</small></div><span class="section-state">可选</span></div>
+                        <label class="resume-field full" for="trainingSummary">培训内容 <textarea id="trainingSummary" class="medium" data-resume-key="trainingExperience" placeholder="例如：2025.07 - 2025.09 Java 企业级开发实训，完成招聘平台后端接口、权限控制与部署实践"></textarea></label>
+                        <div class="material-upload"><div class="material-info"><strong>上传培训经历材料</strong><small>支持培训证明、结业证书和课程成果。</small><div class="material-filename" th:if="${!#strings.isEmpty(resume.trainingOriginalName)}" th:text="${resume.trainingOriginalName}"></div></div><div class="material-controls"><label class="upload-button" for="trainingFile">上传附件</label><input id="trainingFile" class="section-file-input" type="file" name="trainingFile" data-type="training" data-title="培训经历" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><button id="previewNew-training" class="secondary-btn" type="button" hidden>预览待上传</button><button class="secondary-btn saved-preview" type="button" th:if="${trainingPreviewable}" data-preview-url="/applicant/resume/section-attachment/training/preview" data-title="培训经历">小窗预览</button><a class="secondary-btn" th:if="${!#strings.isEmpty(resume.trainingAttachment)}" th:href="@{/applicant/resume/section-attachment/training/download}">下载</a></div></div>
+                    </section>
+
+                    <section id="campus-section" class="editable-block">
+                        <div class="section-heading"><span>校</span><div><h2>校园经历</h2><small>社团、竞赛、志愿服务、学生干部等经历。</small></div><span class="section-state">可选</span></div>
+                        <label class="resume-field full" for="campusExperience">校园经历 <textarea id="campusExperience" class="medium" data-resume-key="campusExperience" placeholder="例如：担任软件协会技术部成员，组织 Java 基础培训 4 场，负责课件整理和代码答疑"></textarea></label>
+                    </section>
+
+                    <section id="skills-section" class="editable-block">
+                        <div class="section-heading"><span>技</span><div><h2>专业技能</h2><small>编程语言、框架、数据库、工具和软技能。</small></div><span class="section-state">建议填写</span></div>
+                        <label class="resume-field full" for="professionalSkills">技能内容 <textarea id="professionalSkills" class="medium" data-resume-key="skills" placeholder="例如：Java、Spring Boot、MyBatis-Plus、MySQL、Redis、Git；熟悉 RESTful API 设计和基础 Linux 部署"></textarea></label>
+                        <div class="material-upload"><div class="material-info"><strong>上传专业技能证明</strong><small>支持作品案例、技能证书、代码报告或其他成果。</small><div class="material-filename" th:if="${!#strings.isEmpty(resume.skillsOriginalName)}" th:text="${resume.skillsOriginalName}"></div></div><div class="material-controls"><label class="upload-button" for="skillsFile">上传附件</label><input id="skillsFile" class="section-file-input" type="file" name="skillsFile" data-type="skills" data-title="专业技能" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><button id="previewNew-skills" class="secondary-btn" type="button" hidden>预览待上传</button><button class="secondary-btn saved-preview" type="button" th:if="${skillsPreviewable}" data-preview-url="/applicant/resume/section-attachment/skills/preview" data-title="专业技能">小窗预览</button><a class="secondary-btn" th:if="${!#strings.isEmpty(resume.skillsAttachment)}" th:href="@{/applicant/resume/section-attachment/skills/download}">下载</a></div></div>
+                    </section>
+
+                    <div class="resume-savebar">
+                        <span id="saveStatus" class="save-status">修改内容只会在点击保存后生效</span>
+                        <div class="resume-action-group">
+                            <button id="resumeSubmitButton" class="resume-primary" type="submit">保存简历</button>
+                            <button id="previewPdfButton" class="secondary-btn" type="button">预览 PDF</button>
+                            <button id="exportPdfButton" class="secondary-btn" type="button">导出 PDF</button>
+                        </div>
+                    </div>
+                </form>
+
+                <aside class="completion-panel" aria-label="简历完善提醒">
+                    <h2>简历完善提醒</h2>
+                    <div class="completion-score"><strong th:text="${resumeCompletion}">0</strong><span>% 完成</span></div>
+                    <div class="completion-progress"><span th:style="${'width:' + resumeCompletion + '%'}"></span></div>
+                    <p class="completion-copy" th:if="${!resumeComplete}">继续完善以下部分，更完整的简历更容易获得企业关注。</p>
+                    <p class="completion-copy" th:if="${resumeComplete}">所有核心内容均已完善，可以放心投递心仪职位。</p>
+                    <div class="check-list">
+                        <a class="check-item" th:each="status:${resumeSectionStatuses}" th:classappend="${status.completed} ? ' done' : ''" th:href="${'#' + status.anchor}"><span class="check-icon"><span th:text="${status.completed} ? '✓' : '·'">·</span></span><span th:text="${status.label}">待完善项目</span></a>
+                    </div>
+                </aside>
+                </div>
+
+                <aside class="resume-preview-panel" aria-label="简历实时预览">
+                    <div class="preview-toolbar">
+                        <div>
+                            <h2>简历预览</h2>
+                            <span>按 A4 纸张比例展示，导出 PDF 会使用独立模板。</span>
+                        </div>
+                        <div class="preview-toolbar-actions">
+                            <span id="previewSyncState">已同步</span>
+                            <button id="resumeSubmitTopButton" class="resume-primary" type="submit" form="resumeForm">保存简历</button>
+                            <button id="previewPdfTopButton" class="secondary-btn" type="button">预览 PDF</button>
+                            <button id="exportPdfTopButton" class="resume-primary" type="button">导出 PDF</button>
+                        </div>
+                    </div>
+                    <div class="a4-preview-shell">
+                        <article id="resumePreviewPaper" class="resume-template-paper">
+                            <header class="resume-template-head">
+                                <div class="resume-template-title">
+                                    <h1 data-preview-field="realname">姓名</h1>
+                                    <p data-preview-field="jobIntension">求职意向</p>
+                                </div>
+                                <div class="resume-template-avatar">
+                                    <img data-preview-field="avatar" alt="头像预览" hidden>
+                                    <span data-preview-field="avatarPlaceholder">人</span>
+                                </div>
+                            </header>
+                            <div class="resume-template-contact" data-preview-list="contact"></div>
+                            <section class="resume-template-section" data-preview-section="profile">
+                                <h2>个人优势</h2>
+                                <div data-preview-block="personalAdvantage"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="education">
+                                <h2>教育背景</h2>
+                                <div data-preview-block="education"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="work">
+                                <h2>实习或工作经历</h2>
+                                <div data-preview-block="jobExperience"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="project">
+                                <h2>项目经历</h2>
+                                <div data-preview-block="projectExperience"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="campus">
+                                <h2>校园经历</h2>
+                                <div data-preview-block="campusExperience"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="skills">
+                                <h2>技能证书</h2>
+                                <div data-preview-block="skills"></div>
+                                <div data-preview-block="certificates"></div>
+                                <div data-preview-block="trainingExperience"></div>
+                            </section>
+                            <section class="resume-template-section" data-preview-section="summary">
+                                <h2>自我评价</h2>
+                                <div data-preview-block="summary"></div>
+                            </section>
+                        </article>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div id="attachmentModal" class="preview-modal" hidden role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="preview-dialog">
+        <div class="preview-head"><b id="previewTitle">附件预览</b><button id="closePreview" type="button">关闭</button></div>
+        <iframe id="previewFrame" class="preview-frame" title="附件内容预览"></iframe>
+    </div>
+</div>
+
+<script>
+(function(){
+    const avatarFile=document.getElementById('avatarFile');
+    const modal=document.getElementById('attachmentModal');
+    const frame=document.getElementById('previewFrame');
+    const closePreviewButton=document.getElementById('closePreview');
+    const resumeForm=document.getElementById('resumeForm');
+    const submitButton=document.getElementById('resumeSubmitButton');
+    const submitTopButton=document.getElementById('resumeSubmitTopButton');
+    const saveStatus=document.getElementById('saveStatus');
+    const aiForm=document.querySelector('.ai-import-form');
+    const aiButton=document.getElementById('aiImportButton');
+    const localAttachmentUrls={};
+    const prefersReducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setSaveStatus(text,state){
+        if(!saveStatus)return;
+        saveStatus.textContent=text;
+        saveStatus.className='save-status'+(state?' '+state:'');
+    }
+    function openPreview(url,title){
+        if(!modal||!frame)return;
+        frame.src=url;
+        document.getElementById('previewTitle').textContent=title||'附件预览';
+        modal.hidden=false;
+        document.body.style.overflow='hidden';
+    }
+    function closePreview(){
+        if(!modal||!frame)return;
+        modal.hidden=true;
+        frame.src='about:blank';
+        document.body.style.overflow='';
+    }
+
+    if(avatarFile){
+        avatarFile.addEventListener('change',function(){
+            if(!this.files||!this.files[0])return;
+            let preview=document.getElementById('avatarPreview');
+            const placeholder=document.getElementById('avatarPlaceholder');
+            if(!preview){
+                preview=document.createElement('img');
+                preview.id='avatarPreview';
+                preview.className='avatar';
+                preview.alt='头像预览';
+                document.querySelector('.avatar-picker').prepend(preview);
+            }
+            preview.src=URL.createObjectURL(this.files[0]);
+            preview.style.display='block';
+            if(placeholder)placeholder.style.display='none';
+        });
+    }
+
+    if(closePreviewButton)closePreviewButton.addEventListener('click',closePreview);
+    if(modal)modal.addEventListener('click',function(event){if(event.target===modal)closePreview();});
+    document.addEventListener('keydown',function(event){if(event.key==='Escape'&&modal&&!modal.hidden)closePreview();});
+
+    document.querySelectorAll('.saved-preview').forEach(function(button){
+        button.addEventListener('click',function(){openPreview(this.dataset.previewUrl,this.dataset.title+'预览');});
+    });
+
+    document.querySelectorAll('.section-file-input').forEach(function(input){
+        input.addEventListener('change',function(){
+            if(!this.files||!this.files[0])return;
+            const file=this.files[0];
+            const name=file.name.toLowerCase();
+            const type=this.dataset.type;
+            const title=this.dataset.title;
+            const allowed=['.pdf','.doc','.docx','.jpg','.jpeg','.png'].some(function(ext){return name.endsWith(ext);});
+            const previewButton=document.getElementById('previewNew-'+type);
+            if(!allowed||file.size>10*1024*1024){
+                alert(allowed?'附件不能超过 10MB':'仅支持 PDF、DOC、DOCX、JPG、PNG 格式的附件');
+                this.value='';
+                if(previewButton)previewButton.hidden=true;
+                return;
+            }
+            let filename=this.closest('.material-upload').querySelector('.material-filename');
+            if(!filename){
+                filename=document.createElement('div');
+                filename.className='material-filename';
+                this.closest('.material-upload').querySelector('.material-info').append(filename);
+            }
+            filename.textContent=file.name;
+            if(localAttachmentUrls[type])URL.revokeObjectURL(localAttachmentUrls[type]);
+            const previewable=file.type==='application/pdf'||file.type.startsWith('image/');
+            if(previewButton)previewButton.hidden=!previewable;
+            if(previewable&&previewButton){
+                localAttachmentUrls[type]=URL.createObjectURL(file);
+                previewButton.dataset.localPreviewType=type;
+                previewButton.dataset.localPreviewTitle=title;
+            }
+        });
+    });
+
+    document.querySelectorAll('[id^="previewNew-"]').forEach(function(button){
+        button.addEventListener('click',function(){
+            const type=this.dataset.localPreviewType;
+            if(type&&localAttachmentUrls[type])openPreview(localAttachmentUrls[type],(this.dataset.localPreviewTitle||'附件')+'待上传附件预览');
+        });
+    });
+
+    document.querySelectorAll('.resume-field textarea').forEach(function(textarea){
+        function resize(){
+            textarea.style.height='auto';
+            textarea.style.height=Math.max(textarea.classList.contains('large')?156:120,textarea.scrollHeight)+'px';
+        }
+        textarea.addEventListener('input',resize);
+        resize();
+    });
+
+    document.querySelectorAll('.check-item').forEach(function(link){
+        link.addEventListener('click',function(event){
+            const target=document.querySelector(this.getAttribute('href'));
+            if(!target)return;
+            event.preventDefault();
+            target.scrollIntoView({behavior:prefersReducedMotion?'auto':'smooth',block:'start'});
+        });
+    });
+
+    if(resumeForm){
+        resumeForm.addEventListener('input',function(){setSaveStatus('尚未保存','dirty');});
+        resumeForm.addEventListener('change',function(){setSaveStatus('尚未保存','dirty');});
+        resumeForm.addEventListener('submit',function(){
+            setSaveStatus('正在保存...','saving');
+            [submitButton,submitTopButton].forEach(function(button){
+                if(!button)return;
+                button.disabled=true;
+                button.textContent='保存中...';
+            });
+        });
+    }
+
+    if(aiForm){
+        aiForm.addEventListener('submit',function(){
+            if(aiButton){
+                aiButton.disabled=true;
+                aiButton.textContent='识别中...';
+            }
+        });
+    }
+
+    const firstAlert=document.querySelector('.alert.error');
+    if(firstAlert)firstAlert.scrollIntoView({behavior:prefersReducedMotion?'auto':'smooth',block:'center'});
+    if(document.querySelector('.alert.success'))setSaveStatus('已保存','saved');
+})();
+</script>
+<script th:src="@{/portal/resume-editor.js(v='20260728-save')}"></script>
+<script th:src="@{/portal/portal-ui.js(v='20260725-1')}"></script>
+</body>
+</html>

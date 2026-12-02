@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>运行概览 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+    <style>
+        .stat-icon-blue  { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+        .stat-icon-green { background: linear-gradient(135deg, #16a34a, #22c55e); }
+        .stat-icon-orange { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .stat-icon-purple { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+        .stat-icon-teal  { background: linear-gradient(135deg, #06b6d4, #22d3ee); }
+    </style>
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content">
+        <div class="page-title">系统概览</div>
+        <div class="stat-grid" style="grid-template-columns: repeat(5, 1fr);">
+            <div class="stat-card"><div class="stat-icon stat-icon-blue">&#x1F4CB;</div><div><div class="stat-num" th:text="${jobCount}">0</div><div class="stat-label">招聘职位</div></div></div>
+            <div class="stat-card"><div class="stat-icon stat-icon-green">&#x1F3E2;</div><div><div class="stat-num" th:text="${companyCount}">0</div><div class="stat-label">入驻企业</div></div></div>
+            <div class="stat-card"><div class="stat-icon stat-icon-orange">&#x1F465;</div><div><div class="stat-num" th:text="${applicantCount}">0</div><div class="stat-label">求职者</div></div></div>
+            <div class="stat-card"><div class="stat-icon stat-icon-purple">&#x1F4E8;</div><div><div class="stat-num" th:text="${applyCount}">0</div><div class="stat-label">投递申请</div></div></div>
+            <div class="stat-card"><div class="stat-icon stat-icon-teal">&#x1F6A8;</div><div><div class="stat-num" th:text="${onlineCount}">0</div><div class="stat-label">在线用户</div></div></div>
+        </div>
+        <div class="card">
+            <div class="card-title" style="margin-bottom:20px;">投递数据看板</div>
+            <div class="admin-dashboard-kpis">
+                <div><small>活跃求职用户</small><b th:text="${dashboard.activeApplicantCount}">0</b></div>
+                <div><small>活跃企业</small><b th:text="${dashboard.activeCompanyCount}">0</b></div>
+                <div><small>投递成功率</small><b th:text="${dashboard.applicationSuccessRate + '%'}">0%</b></div>
+                <div><small>异常任务数量</small><b th:text="${dashboard.abnormalTaskCount}">0</b></div>
+            </div>
+            <div class="admin-dashboard-grid">
+                <section class="admin-dashboard-panel wide">
+                    <h3>全站投递趋势</h3>
+                    <div class="trend-bars admin-trend"><div th:each="point:${dashboard.applicationTrend}"><span th:style="${'height:' + point.percent + '%'}"></span><b th:text="${point.value}">0</b><small th:text="${point.label}">07-28</small></div></div>
+                </section>
+                <section class="admin-dashboard-panel">
+                    <h3>热门职位关键词</h3>
+                    <div class="dashboard-bars"><div th:each="point:${dashboard.hotJobKeywords}"><label><span th:text="${point.label}">关键词</span><b th:text="${point.value}">0</b></label><i><em th:style="${'width:' + point.percent + '%'}"></em></i></div><p th:if="${#lists.isEmpty(dashboard.hotJobKeywords)}">暂无关键词数据</p></div>
+                </section>
+                <section class="admin-dashboard-panel">
+                    <h3>高频失败原因</h3>
+                    <div class="dashboard-bars"><div th:each="point:${dashboard.highFrequencyFailureReasons}"><label><span th:text="${point.label}">原因</span><b th:text="${point.value}">0</b></label><i><em th:style="${'width:' + point.percent + '%'}"></em></i></div><p th:if="${#lists.isEmpty(dashboard.highFrequencyFailureReasons)}">暂无失败原因</p></div>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body></html>

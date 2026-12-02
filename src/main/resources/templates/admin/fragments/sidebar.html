@@ -1,0 +1,57 @@
+<aside class="sidebar" th:fragment="sidebar">
+    <svg class="admin-nav-sprite" aria-hidden="true" focusable="false">
+        <symbol id="admin-nav-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></symbol>
+        <symbol id="admin-nav-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+        <symbol id="admin-nav-briefcase" viewBox="0 0 24 24"><path d="M10 6V5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v1"/><path d="M3 8h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 13h18"/><path d="M12 12v2"/></symbol>
+        <symbol id="admin-nav-building" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16"/><path d="M17 9h1a2 2 0 0 1 2 2v10"/><path d="M8 7h5"/><path d="M8 11h5"/><path d="M8 15h5"/><path d="M3 21h18"/></symbol>
+        <symbol id="admin-nav-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 10v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5Z"/><path d="M2 14h6l2 3h4l2-3h6"/></symbol>
+        <symbol id="admin-nav-file-user" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><circle cx="12" cy="13" r="2"/><path d="M8 19a4 4 0 0 1 8 0"/></symbol>
+        <symbol id="admin-nav-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 5.5a3 3 0 0 1 0 5"/><path d="M18 14a5 5 0 0 1 4 5"/></symbol>
+        <symbol id="admin-nav-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20a5 5 0 0 1 10 0"/></symbol>
+        <symbol id="admin-nav-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m16 3 5 5"/><path d="m14 5 5 5"/></symbol>
+        <symbol id="admin-nav-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+        <symbol id="admin-nav-education" viewBox="0 0 24 24"><path d="m22 10-10-5-10 5 10 5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+        <symbol id="admin-nav-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.05.05a2 2 0 1 1-2.83 2.83l-.05-.05A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.07a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.05.05a2 2 0 1 1-2.83-2.83l.05-.05A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.07a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.88l-.05-.05a2 2 0 1 1 2.83-2.83l.05.05A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.07a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.05-.05a2 2 0 1 1 2.83 2.83l-.05.05A1.7 1.7 0 0 0 19.4 9c.2.6.78 1 1.55 1H21a2 2 0 1 1 0 4h-.07a1.7 1.7 0 0 0-1.55 1Z"/></symbol>
+        <symbol id="admin-nav-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+    </svg>
+    <a class="logo" th:href="@{/admin/home}"><span>Q</span><div><strong>Q-ITOffer</strong><small>锐聘管理后台</small></div></a>
+    <nav data-admin-sidebar>
+        <section class="menu-group"
+                 th:each="group,groupStat:${menus}">
+            <button class="menu-group-toggle"
+                    type="button"
+                    th:attr="aria-controls=${'admin-menu-group-' + groupStat.index}"
+                    aria-expanded="false">
+                <span class="menu-group-icon"><svg width="16" height="16" aria-hidden="true"><use th:attr="href=${'#admin-nav-' + group.icon}"></use></svg></span>
+                <b th:text="${group.name}">分组</b>
+                <span class="menu-group-chevron" aria-hidden="true">v</span>
+            </button>
+            <div class="menu-group-items" th:id="${'admin-menu-group-' + groupStat.index}">
+                <a th:each="item:${group.items}"
+                   th:href="${item.url == '#password' ? '/account/password' : item.url}"
+                   th:classappend="${(item.url == '#password' && #strings.startsWith(currentUrl, '/account/password')) || (item.url != '#password' && (currentUrl == item.url || (item.url != '/admin/home' && !#strings.isEmpty(currentUrl) && #strings.startsWith(currentUrl, item.url)))) ? 'active' : ''}">
+                    <span class="menu-item-icon"><svg width="20" height="20" aria-hidden="true"><use th:attr="href=${'#admin-nav-' + item.icon}"></use></svg></span>
+                    <span th:text="${item.name}">菜单项</span>
+                </a>
+            </div>
+        </section>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span> 系统运行正常</div>
+    <script>
+        document.querySelectorAll('[data-admin-sidebar] .menu-group').forEach(function(group){
+            if(group.querySelector('a.active')){
+                group.classList.add('open');
+                var activeToggle=group.querySelector('.menu-group-toggle');
+                if(activeToggle)activeToggle.setAttribute('aria-expanded','true');
+            }
+        });
+        document.querySelectorAll('[data-admin-sidebar] .menu-group-toggle').forEach(function(toggle){
+            toggle.addEventListener('click',function(){
+                var group=toggle.closest('.menu-group');
+                if(!group)return;
+                var expanded=group.classList.toggle('open');
+                toggle.setAttribute('aria-expanded',String(expanded));
+            });
+        });
+    </script>
+</aside>

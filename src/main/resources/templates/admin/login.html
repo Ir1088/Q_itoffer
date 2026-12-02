@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>后台登录 - Q-ITOffer</title><link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-sidebar-collapse')}">
+</head>
+<body class="login-page admin-auth-page" data-aurora-ready="true">
+<div class="admin-login-background" aria-hidden="true"></div>
+<main class="login-card admin-auth-card">
+    <section class="login-brand" aria-label="后台登录说明">
+        <span class="brand-mark">Q</span>
+        <h1>Q-ITOffer</h1>
+        <p>企业招聘与系统管理入口</p>
+        <div class="admin-auth-notes">
+            <span>企业账号发布和管理职位</span>
+            <span>管理员账号维护用户、企业和岗位数据</span>
+        </div>
+    </section>
+    <section class="login-form">
+        <span class="eyebrow">后台登录</span><h2>欢迎登录</h2><p class="muted">使用企业或系统管理员账号继续访问。</p>
+        <div class="alert" th:if="${error}" th:text="${error}"></div>
+        <form method="post" th:action="@{/admin/login}">
+            <label>用户名<input name="loginName" th:value="${loginName}" autocomplete="username" required placeholder="请输入用户名"></label>
+            <label>密码
+                <span class="password-field">
+                    <input type="password" name="password" id="adminLoginPassword" autocomplete="current-password" required placeholder="请输入密码">
+                    <button class="password-toggle" type="button" data-toggle-target="adminLoginPassword" aria-label="显示或隐藏密码">显示</button>
+                </span>
+            </label>
+            <button type="submit" data-default-label="登录后台">登录后台 <span>→</span></button>
+        </form>
+        <p class="login-tip">账号权限由系统管理员统一分配 · <a th:href="@{/}">返回身份选择</a></p>
+    </section>
+</main>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+<script>
+    document.querySelectorAll('[data-toggle-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var target = document.getElementById(button.getAttribute('data-toggle-target'));
+            if (!target) return;
+            var willShow = target.type === 'password';
+            target.type = willShow ? 'text' : 'password';
+            button.textContent = willShow ? '隐藏' : '显示';
+            target.focus();
+        });
+    });
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var button = form.querySelector('button[type="submit"]');
+            if (!button) return;
+            button.setAttribute('aria-busy', 'true');
+            button.innerHTML = '登录中 <span>→</span>';
+        });
+    });
+</script>
+</body></html>

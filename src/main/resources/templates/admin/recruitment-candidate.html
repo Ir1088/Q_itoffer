@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>候选人详情 - Q-ITOffer</title>
+    <link rel="stylesheet" th:href="@{/admin/admin.css(v='20260728-recruitment-pipeline')}">
+</head>
+<body class="dashboard">
+<th:block th:replace="~{admin/fragments/sidebar :: sidebar}"></th:block>
+<div class="page">
+    <th:block th:replace="~{admin/fragments/topbar :: topbar}"></th:block>
+    <main class="content recruitment-page">
+        <div class="back-link"><a th:href="@{/admin/recruitment/pipeline}">&larr; 返回招聘流程</a></div>
+        <div class="msg-success" th:if="${successMsg}" th:text="${successMsg}"></div>
+        <div class="msg-error" th:if="${msg}" th:text="${msg}"></div>
+
+        <section class="recruitment-candidate-hero">
+            <div>
+                <span class="stage-pill" th:text="${detail.stage.label}">已投递</span>
+                <h1 th:text="${detail.resume != null && detail.resume.realname != null ? detail.resume.realname : '未填写姓名'}">候选人</h1>
+                <p>
+                    <span th:text="${detail.job != null ? detail.job.jobName : '职位已删除'}">职位</span>
+                    <span> · </span>
+                    <span th:text="${detail.company != null ? detail.company.companyName : '企业信息缺失'}">企业</span>
+                </p>
+            </div>
+            <a class="btn btn-secondary" th:href="@{/admin/apply/resume(applyId=${detail.application.applyId})}">查看完整简历</a>
+        </section>
+
+        <section class="candidate-layout">
+            <div class="candidate-main">
+                <article class="card candidate-section">
+                    <h2>招聘阶段</h2>
+                    <form class="stage-update-form" th:action="@{/admin/recruitment/stage}" method="post">
+                        <input type="hidden" name="applyId" th:value="${detail.application.applyId}">
+                        <label>选择阶段
+                            <select name="stage">
+                                <option th:each="stage:${stages}" th:value="${stage.code}" th:text="${stage.label}" th:selected="${stage == detail.stage}">阶段</option>
+                            </select>
+                        </label>
+                        <label>处理备注
+                            <textarea name="remark" rows="3" placeholder="可填写筛选依据、沟通记录或下一步安排" th:text="${detail.application.recruiterRemark}"></textarea>
+                        </label>
+                        <button class="btn btn-primary" type="submit">确认更新阶段</button>
+                    </form>
+                </article>
+
+                <article class="card candidate-section">
+                    <h2>面试安排</h2>
+                    <form class="interview-form" th:action="@{/admin/recruitment/interview/schedule}" method="post">
+                        <input type="hidden" name="applyId" th:value="${detail.application.applyId}">
+                        <input name="title" placeholder="面试标题，如 一面 / 技术面">
+                        <input name="type" placeholder="面试类型，如 线上 / 现场 / 电话">
+                        <input type="datetime-local" name="startAt" required>
+                        <input type="datetime-local" name="endAt">
+                        <input name="location" placeholder="地点或会议链接">
+                        <input name="interviewer" placeholder="面试官">
+                        <button class="btn btn-primary" type="submit">新增面试</button>
+                    </form>
+                    <div class="interview-list">
+                        <article class="interview-card" th:each="item:${detail.interviews}">
+                            <div>
+                                <b th:text="${item.interviewTitle}">面试</b>
+                                <span th:text="${item.status}">SCHEDULED</span>
+                            </div>
+                            <p>
+                                <span th:text="${#dates.format(item.startAt, 'yyyy-MM-dd HH:mm')}">2026-07-28 10:00</span>
+                                <span th:if="${!#strings.isEmpty(item.location)}" th:text="${' · ' + item.location}"></span>
+                            </p>
+                            <small th:text="${item.interviewer ?: '面试官未填写'}">面试官</small>
+                            <form th:if="${item.status != 'CANCELLED'}" th:action="@{/admin/recruitment/interview/feedback}" method="post" class="feedback-form">
+                                <input type="hidden" name="interviewId" th:value="${item.id}">
+                                <input type="hidden" name="applyId" th:value="${detail.application.applyId}">
+                                <input type="number" min="0" max="100" name="score" placeholder="评分">
+                                <input name="feedback" placeholder="面试反馈">
+                                <button class="btn btn-secondary" type="submit">保存反馈</button>
+                            </form>
+                            <form th:if="${item.status == 'SCHEDULED'}" th:action="@{/admin/recruitment/interview/cancel}" method="post" onsubmit="return confirm('确定取消这场面试吗？')">
+                                <input type="hidden" name="interviewId" th:value="${item.id}">
+                                <input type="hidden" name="applyId" th:value="${detail.application.applyId}">
+                                <input type="hidden" name="reason" value="企业取消面试">
+                                <button class="btn btn-danger" type="submit">取消面试</button>
+                            </form>
+                        </article>
+                        <div class="pipeline-empty" th:if="${#lists.isEmpty(detail.interviews)}">暂未安排面试</div>
+                    </div>
+                </article>
+
+                <article class="card candidate-section">
+                    <h2>候选人活动时间线</h2>
+                    <ol class="activity-timeline">
+                        <li th:each="activity:${detail.activities}">
+                            <time th:text="${#dates.format(activity.createdAt, 'yyyy-MM-dd HH:mm')}">2026-07-28</time>
+                            <b th:text="${activity.activityType}">活动</b>
+                            <p th:text="${activity.content}">内容</p>
+                        </li>
+                        <li th:if="${#lists.isEmpty(detail.activities)}">
+                            <time th:if="${detail.application.applyDate != null}" th:text="${#dates.format(detail.application.applyDate, 'yyyy-MM-dd HH:mm')}">投递时间</time>
+                            <b>候选人投递</b>
+                            <p>该申请来自现有职位投递记录。</p>
+                        </li>
+                    </ol>
+                </article>
+            </div>
+
+            <aside class="candidate-side">
+                <article class="card candidate-section">
+                    <h2>简历摘要</h2>
+                    <dl class="candidate-summary" th:if="${detail.resume != null}">
+                        <div><dt>姓名</dt><dd th:text="${detail.resume.realname ?: '-'}">-</dd></div>
+                        <div><dt>电话</dt><dd th:text="${detail.resume.telephone ?: '-'}">-</dd></div>
+                        <div><dt>邮箱</dt><dd th:text="${detail.resume.email ?: (detail.applicant != null ? detail.applicant.applicantEmail : '-')}">-</dd></div>
+                        <div><dt>学校</dt><dd th:text="${detail.resume.educationSchool ?: '-'}">-</dd></div>
+                        <div><dt>专业</dt><dd th:text="${detail.resume.educationMajor ?: '-'}">-</dd></div>
+                        <div><dt>学历</dt><dd th:text="${detail.resume.educationLevel ?: '-'}">-</dd></div>
+                    </dl>
+                    <p class="pipeline-empty" th:if="${detail.resume == null}">该候选人暂未完善简历。</p>
+                </article>
+                <article class="card candidate-section" th:if="${talentPools != null}">
+                    <h2>人才库动作</h2>
+                    <form class="talent-detail-action" th:action="@{/admin/talent-pools/candidate/add}" method="post">
+                        <input type="hidden" name="candidateId" th:value="${detail.application.applicantId}">
+                        <input type="hidden" name="applicationId" th:value="${detail.application.applyId}">
+                        <input type="hidden" name="returnTo" th:value="${'/admin/recruitment/candidate?applyId=' + detail.application.applyId}">
+                        <select name="poolId" required>
+                            <option value="">选择人才库</option>
+                            <option th:each="pool:${talentPools}" th:value="${pool.id}" th:text="${pool.name}">人才库</option>
+                        </select>
+                        <textarea name="remark" rows="2" placeholder="入库备注，可空"></textarea>
+                        <button class="btn btn-primary" type="submit">加入人才库</button>
+                    </form>
+                    <form class="talent-detail-action" th:action="@{/admin/talent-pools/tag/assign}" method="post">
+                        <input type="hidden" name="candidateId" th:value="${detail.application.applicantId}">
+                        <input type="hidden" name="applicationId" th:value="${detail.application.applyId}">
+                        <input type="hidden" name="returnTo" th:value="${'/admin/recruitment/candidate?applyId=' + detail.application.applyId}">
+                        <select name="tagId" required>
+                            <option value="">选择标签</option>
+                            <option th:each="tag:${candidateTags}" th:value="${tag.id}" th:text="${tag.name}">标签</option>
+                        </select>
+                        <button class="btn btn-secondary" type="submit">添加标签</button>
+                    </form>
+                    <form class="talent-detail-action" th:action="@{/admin/talent-pools/invite}" method="post">
+                        <input type="hidden" name="candidateId" th:value="${detail.application.applicantId}">
+                        <input type="hidden" name="returnTo" th:value="${'/admin/recruitment/candidate?applyId=' + detail.application.applyId}">
+                        <select name="jobId" required>
+                            <option value="">邀请投递职位</option>
+                            <option th:each="job:${openJobs}" th:value="${job.jobId}" th:text="${job.jobName}">职位</option>
+                        </select>
+                        <textarea name="content" rows="3" maxlength="1000" placeholder="邀请附言，可空"></textarea>
+                        <button class="btn btn-primary" type="submit">发送邀请</button>
+                    </form>
+                </article>
+                <article class="card candidate-section">
+                    <h2>项目经历</h2>
+                    <div class="project-mini" th:each="project:${detail.projects}">
+                        <b th:text="${project.projectName}">项目</b>
+                        <small th:text="${project.projectPeriod}">时间</small>
+                        <p th:text="${project.jobDesc}">描述</p>
+                    </div>
+                    <p class="pipeline-empty" th:if="${#lists.isEmpty(detail.projects)}">暂无项目经历。</p>
+                </article>
+            </aside>
+        </section>
+    </main>
+</div>
+<script defer th:src="@{/portal/portal-ui.js(v='20260726-1')}"></script>
+</body>
+</html>

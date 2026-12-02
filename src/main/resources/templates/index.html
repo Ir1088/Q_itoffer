@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Q-ITOffer - 发现好工作</title>
+    <link rel="stylesheet" th:href="@{/portal/portal.css}">
+    <link rel="stylesheet" th:href="@{/portal/landing.css(v='20260728-9')}">
+</head>
+<body class="landing-page home-layout-page">
+<th:block th:replace="~{fragments/portal-header :: portalHeader('home', true)}"></th:block>
+<header class="landing-header" th:remove="all">
+    <a class="landing-brand" th:href="@{/}"><span>Q</span><div><b>Q-ITOffer</b><small>锐聘人才服务平台</small></div></a>
+    <nav class="landing-nav" aria-label="顶部快捷导航">
+        <a class="active" th:href="@{/}" aria-current="page">首页</a>
+        <a th:href="@{/jobs}">职位</a>
+        <a href="#categories">职位分类</a>
+        <a href="#companies">热门企业</a>
+    </nav>
+    <div class="profile-menu home-header-account">
+        <button id="profileToggle" class="profile-toggle" type="button" aria-expanded="false" aria-controls="profilePanel">
+            <img class="profile-avatar js-avatar-fallback" th:if="${applicantLoggedIn == true and applicantAvatarUrl != null}" th:src="${applicantAvatarUrl}" src="/portal/images/company-default.svg" alt="用户头像">
+            <img class="profile-avatar js-avatar-fallback" th:unless="${applicantLoggedIn == true and applicantAvatarUrl != null}" src="/portal/images/default-avatar.svg" alt="默认头像">
+        </button>
+        <span th:if="${applicantLoggedIn == true}" class="header-account-name" th:text="${loggedInEmail}">求职者账号</span>
+        <div id="profilePanel" class="profile-panel" hidden>
+            <div th:if="${applicantLoggedIn == true}" class="profile-links">
+                <div class="profile-account"><b>个人中心</b><small th:text="${loggedInEmail}">求职者账号</small></div>
+                <a th:href="@{/applicant/resume}"><span>▤</span>我的简历</a>
+                <a th:href="@{/applicant/applications}"><span>◷</span>申请状态</a>
+                <a data-password-link="true" th:href="@{/account/password}"><span>⌘</span>修改密码</a>
+                <a class="profile-logout" th:href="@{/logout}"><span>←</span>退出登录</a>
+            </div>
+            <div th:unless="${applicantLoggedIn == true}" class="profile-login">
+                <b>求职者登录</b>
+                <p>登录后管理简历与申请状态</p>
+                <div class="profile-entry-actions">
+                    <a class="primary" th:href="@{/login}">登录求职者账号 <span>→</span></a>
+                    <a class="secondary sidebar-secondary" th:href="@{/applicant/register}">免费注册</a>
+                </div>
+                <a class="admin-entry" th:href="@{/admin/login}">企业或管理员入口</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="login-success-toast" th:if="${loginSuccess == true}" role="status"><span>✓</span>登录成功</div>
+
+<main class="home-shell has-applicant-sidebar">
+    <section class="home-main" aria-label="首页主要内容">
+        <section class="home-hero" aria-labelledby="homeHeroTitle">
+            <div class="home-hero-copy">
+            <h1 id="homeHeroTitle">发现适合你的下一份好工作</h1>
+            <p>搜索职位、企业或工作城市，快速找到合适机会。</p>
+            <form class="home-search" method="get" th:action="@{/jobs}">
+                <label class="visually-hidden" for="homeKeyword">搜索职位</label>
+                <input id="homeKeyword" name="keyword" placeholder="搜索职位类型、公司名称、职位名称或城市">
+                <button type="submit">搜索职位</button>
+            </form>
+            <div class="frequent-searches" aria-label="热门搜索">
+                <span>热门搜索：</span>
+                <a th:href="@{/jobs(keyword='Java')}">Java</a>
+                <a th:href="@{/jobs(keyword='Go')}">Go</a>
+                <a th:href="@{/jobs(keyword='前端开发')}">前端开发</a>
+                <a th:href="@{/jobs(keyword='算法工程师',industry='人工智能')}">算法工程师</a>
+                <a th:href="@{/jobs(keyword='DevOps',industry='云计算/DevOps')}">DevOps</a>
+                <a th:href="@{/jobs(keyword='网络安全',industry='网络安全')}">网络安全</a>
+            </div>
+            <p class="home-data-summary">
+                <span>在招职位 <b th:text="${openJobCount ?: 0}">0</b></span>
+                <span>认证企业 <b th:text="${companyCount ?: 0}">0</b></span>
+            </p>
+            </div>
+            <aside class="home-hero-brand-panel" aria-label="Q-ITOffer 品牌视觉">
+                <div class="brand-network-art" aria-hidden="true">
+                    <svg viewBox="0 0 320 260" role="img" focusable="false">
+                        <defs>
+                            <linearGradient id="homeBrandLine" x1="42" y1="210" x2="282" y2="44" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="currentColor"/>
+                                <stop offset="1" stop-color="var(--color-highlight)"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="network-path" d="M52 200 C92 138 125 152 154 112 C190 63 230 72 274 48"/>
+                        <path class="network-path faint" d="M50 84 C94 72 108 116 148 126 C196 138 214 94 270 106"/>
+                        <circle class="network-node node-a" cx="52" cy="200" r="10"/>
+                        <circle class="network-node node-b" cx="154" cy="112" r="13"/>
+                        <circle class="network-node node-c" cx="274" cy="48" r="9"/>
+                        <circle class="network-node node-d" cx="270" cy="106" r="7"/>
+                        <rect class="network-card card-a" x="70" y="34" width="96" height="48" rx="10"/>
+                        <rect class="network-card card-b" x="174" y="160" width="98" height="52" rx="10"/>
+                        <path class="network-mark" d="M98 58h38M98 70h24M202 184h42M202 196h28"/>
+                    </svg>
+                </div>
+                <div class="brand-panel-copy">
+                    <h2>Q-ITOffer</h2>
+                    <p>把职位、企业和求职进度收进同一个清晰入口。</p>
+                </div>
+                <nav class="brand-panel-links" aria-label="首页快速入口">
+                    <a th:href="@{/jobs}">搜索职位</a>
+                    <a href="#companies">浏览企业</a>
+                    <a th:href="@{/applicant/resume}">完善简历</a>
+                </nav>
+            </aside>
+        </section>
+
+        <div class="alert success landing-alert" th:if="${message != null}" th:text="${message}" role="status"></div>
+        <div class="alert success landing-alert" th:if="${param.registered != null}" role="status">注册成功，请前往登录页登录</div>
+        <div id="homeGlobalAlert" class="category-alert" th:if="${error != null and applicantLoggedIn == true}" role="alert">
+            <b>!</b><span th:text="${error}">系统繁忙，请稍后再试！</span><button type="button" data-dismiss-alert aria-label="关闭提示" title="关闭提示">×</button>
+        </div>
+
+        <section id="categories" class="landing-section category-section" aria-labelledby="categoryTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="categoryTitle">按职位类型探索</h2>
+                    <p>选择感兴趣的行业与职位方向，查看相关企业和招聘岗位。</p>
+                    <div class="category-flow" aria-label="浏览流程"><a href="#categories">选择行业</a><a href="#category-panels">选择职位</a><a th:href="@{/jobs}">查看岗位</a></div>
+                </div>
+            </div>
+            <div class="category-directory">
+                <nav class="category-tabs" role="tablist" aria-label="职位类型">
+                    <button type="button" th:each="group,stat:${jobCategories}" th:text="${group.name}" th:classappend="${stat.first} ? 'active'" th:attr="data-category-tab=${stat.index},aria-controls=|category-panel-${stat.index}|,aria-selected=${stat.first},aria-current=${stat.first} ? 'true' : null">职位类型</button>
+                </nav>
+                <div id="category-panels" class="category-panels">
+                    <section th:each="group,stat:${jobCategories}" th:id="|category-panel-${stat.index}|" class="category-panel" th:hidden="${!stat.first}" th:attr="data-category-panel=${stat.index}" tabindex="-1">
+                        <div class="category-panel-heading">
+                            <div><span th:text="${#strings.substring(group.name,0,1)}">职</span><div><h3 th:text="|${group.name}相关职位|">当前行业相关职位</h3><p>选择职位后进入职位搜索结果，系统会保留当前行业筛选。</p></div></div>
+                            <a th:href="@{/jobs(industry=${group.industry})}">查看该类全部职位 →</a>
+                        </div>
+                        <div class="category-job-links"><a th:each="job:${group.jobs}" th:href="@{/jobs(keyword=${job},industry=${group.industry})}" th:text="${job}">岗位</a></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section id="hot-jobs" class="landing-section">
+            <div class="section-heading"><div><h2>精选职位</h2><p>根据岗位质量、招聘状态和申请热度推荐</p></div><a th:href="@{/jobs}">查看全部职位 →</a></div>
+            <div class="hot-job-grid" th:if="${!#lists.isEmpty(featuredJobs)}">
+                <article class="hot-job-card" th:each="job,stat:${featuredJobs}"
+                         th:attr="data-card-href=${applicantLoggedIn == true} ? @{/applicant/jobs/{id}(id=${job.jobId})} : @{/login}"
+                         tabindex="0" role="link">
+                    <div class="hot-job-company">
+                        <img class="company-image" th:if="${job.companyId != null}" th:src="@{/companies/{id}/image(id=${job.companyId})}" src="/portal/images/company-1.svg" alt="企业图片">
+                        <img class="company-image" th:unless="${job.companyId != null}" src="/portal/images/company-default.svg" alt="企业图片">
+                        <div><small th:text="${companies != null and companies[job.companyId] != null ? companies[job.companyId].companyName : '企业名称'}">企业名称</small><span th:text="|TOP ${stat.count}|">TOP</span></div>
+                    </div>
+                    <h3 th:text="${job.jobName}">职位名称</h3>
+                    <strong th:text="${job.jobSalary}">薪资面议</strong>
+                    <div class="job-desc" th:text="${job.jobDesc}">职位描述</div>
+                    <p><span th:text="${job.jobArea}">工作地点</span><span th:text="|招聘 ${job.jobHiringnum} 人|">招聘人数</span></p>
+                    <div class="hot-job-bottom"><small th:text="|${applicationCounts == null ? 0 : applicationCounts.getOrDefault(job.jobId,0)} 人已申请|">0 人已申请</small><a th:if="${applicantLoggedIn == true}" th:href="@{/applicant/jobs/{id}(id=${job.jobId})}">查看并申请 →</a><a th:unless="${applicantLoggedIn == true}" th:href="@{/login}">登录后申请 →</a></div>
+                </article>
+            </div>
+            <div class="landing-empty" th:if="${#lists.isEmpty(featuredJobs)}">当前暂无在招职位</div>
+        </section>
+
+        <section id="companies" class="landing-section company-showcase">
+            <div class="section-heading"><div><h2>热门企业</h2><p>查看近期关注度较高的企业和开放岗位</p></div></div>
+            <div class="industry-list" role="tablist" aria-label="企业行业筛选"><button type="button" class="active" data-industry="all" aria-pressed="true">全部企业</button><button type="button" th:each="category:${industryCategories}" th:text="${category}" th:attr="data-industry=${category}" aria-pressed="false"></button></div>
+            <div class="company-photo-grid">
+                <article class="company-filter-card" th:each="company:${popularCompanies}" th:attr="data-industry=${company.companyIndustry}">
+                    <img class="company-image" th:if="${company.companyId != null}" th:src="@{/companies/{id}/image(id=${company.companyId})}" src="/portal/images/company-1.svg" th:alt="${company.companyName}">
+                    <img class="company-image" th:unless="${company.companyId != null}" src="/portal/images/company-default.svg" th:alt="${company.companyName}">
+                    <div class="company-photo-copy"><span th:text="${company.companyIndustry}">行业分类</span><h3 th:text="${company.companyName}">企业名称</h3><p th:text="${company.companyArea + ' · ' + company.companySize + ' · ' + company.companyType}">地区 · 规模 · 性质</p><a th:href="@{/jobs(keyword=${company.companyName})}">查看招聘岗位 →</a></div>
+                </article>
+            </div>
+            <div id="company-filter-empty" class="landing-empty" hidden>该分类下暂时没有企业，请选择其他技术方向</div>
+        </section>
+    </section>
+
+    <th:block th:replace="~{fragments/portal-sidebar :: portalSidebar}"></th:block>
+    <aside id="homeApplicantSidebar" class="home-sidebar applicant-rbac-sidebar" th:remove="all" aria-label="求职者简历与申请入口">
+        <section class="sidebar-card sidebar-profile-card">
+            <header class="sidebar-user-head">
+                <img class="sidebar-avatar js-avatar-fallback" th:src="${applicantAvatarUrl != null ? applicantAvatarUrl : '/portal/images/company-default.svg'}" src="/portal/images/company-default.svg" alt="用户头像">
+                <div><span>PERSONAL CENTER</span><h2 th:text="${loggedInEmail}">求职者账号</h2><p>已登录，可管理简历与申请状态。</p></div>
+            </header>
+            <div class="resume-status-card">
+                <b>简历状态</b>
+                <p>完善简历，提高岗位匹配度。</p>
+                <a th:href="@{/applicant/resume}">进入我的简历 →</a>
+            </div>
+            <nav class="sidebar-profile-links" aria-label="求职快捷入口">
+                <a th:if="${applicantPortalPermissions.contains('APPLICANT_RESUME')}" th:href="@{/applicant/resume}"><span>▤</span><div><b>我的简历</b><small>维护个人资料与附件</small></div><i>→</i></a>
+                <a th:if="${applicantPortalPermissions.contains('APPLICANT_APPLICATIONS')}" th:href="@{/applicant/applications}"><span>◷</span><div><b>申请状态</b><small>查看投递进度</small></div><i>→</i></a>
+                <a th:if="${applicantPortalPermissions.contains('APPLICANT_JOB_INVITATIONS')}" th:href="@{/applicant/job-invitations}"><span>✉</span><div><b>职位邀请</b><small>处理企业主动邀约</small></div><i>→</i></a>
+                <a data-password-link="true" th:href="@{/account/password}"><span>⌘</span><div><b>修改密码</b><small>更新账号安全信息</small></div><i>→</i></a>
+                <a th:if="${applicantPortalPermissions.contains('APPLICANT_RESUME')}" th:href="@{/applicant/resume#basic-card}"><span>◉</span><div><b>上传头像</b><small>完善个人形象</small></div><i>→</i></a>
+            </nav>
+            <a class="sidebar-logout" th:href="@{/logout}">退出登录</a>
+        </section>
+
+        <section class="sidebar-card next-step-card">
+            <h2>求职下一步</h2>
+            <ol><li>完善简历</li><li>浏览职位</li><li>查看申请状态</li></ol>
+            <div class="sidebar-mini-stats"><span><b th:text="${openJobCount ?: 0}">0</b>在招职位</span><span><b th:text="${companyCount ?: 0}">0</b>认证企业</span></div>
+        </section>
+    </aside>
+</main>
+
+<script>
+document.querySelectorAll('.company-image').forEach(function(image){image.addEventListener('error',function(){if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src='/portal/images/company-default.svg'}})});
+document.querySelectorAll('.js-avatar-fallback').forEach(function(image){image.addEventListener('error',function(){if(!this.dataset.fallbackApplied){this.dataset.fallbackApplied='true';this.src='/portal/images/company-default.svg'}})});
+document.querySelectorAll('[data-refresh-captcha]').forEach(function(button){button.addEventListener('click',function(){var image=this.querySelector('img');if(image)image.src='/applicant/captcha?t='+Date.now()})});
+document.querySelectorAll('[data-toggle-password]').forEach(function(button){button.addEventListener('click',function(){var input=this.parentElement.querySelector('input');if(!input)return;var show=input.type==='password';input.type=show?'text':'password';this.textContent=show?'隐藏':'显示'})});
+document.querySelectorAll('.industry-list button').forEach(function(button){button.addEventListener('click',function(){var industry=this.dataset.industry,visible=0;document.querySelectorAll('.industry-list button').forEach(function(item){var active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});document.querySelectorAll('.company-filter-card').forEach(function(card){var show=industry==='all'||card.dataset.industry===industry;card.hidden=!show;if(show)visible++});document.getElementById('company-filter-empty').hidden=visible!==0})});
+(function(){document.querySelectorAll('[data-dismiss-alert]').forEach(function(close){close.addEventListener('click',function(){var alert=this.closest('[role="alert"]');if(alert)alert.hidden=true})})})();
+(function(){var tabs=document.querySelectorAll('[data-category-tab]'),panels=document.querySelectorAll('[data-category-panel]');function activate(tab,focusPanel){var target=tab.dataset.categoryTab;tabs.forEach(function(item){var active=item.dataset.categoryTab===target;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));if(active)item.setAttribute('aria-current','true');else item.removeAttribute('aria-current')});panels.forEach(function(panel){var active=panel.dataset.categoryPanel===target;panel.hidden=!active;if(active&&focusPanel)panel.focus({preventScroll:true})})}tabs.forEach(function(tab){tab.addEventListener('click',function(){activate(this,false)});tab.addEventListener('keydown',function(event){var list=Array.prototype.slice.call(tabs),index=list.indexOf(this),next=null;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=list[(index+1)%list.length];if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=list[(index-1+list.length)%list.length];if(next){event.preventDefault();next.focus();activate(next,true)}})})})();
+(function(){var toggle=document.getElementById('profileToggle'),panel=document.getElementById('profilePanel');if(!toggle||!panel)return;function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}toggle.addEventListener('click',function(event){event.stopPropagation();setOpen(panel.hidden)});panel.addEventListener('click',function(event){event.stopPropagation()});document.addEventListener('click',function(){setOpen(false)});document.addEventListener('keydown',function(event){if(event.key==='Escape')setOpen(false)})})();
+</script>
+<script th:src="@{/portal/portal-ui.js(v='20260727-1')}"></script>
+<script th:src="@{/portal/job-city-picker.js(v='20260728-1')}"></script>
+<script th:src="@{/portal/portal-card-link.js(v='20260728-1')}"></script>
+</body>
+</html>

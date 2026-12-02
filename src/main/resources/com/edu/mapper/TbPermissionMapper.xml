@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.edu.mapper.TbPermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.edu.entity.TbPermission">
+            <id property="permissionId" column="PERMISSION_ID" />
+            <result property="permissionName" column="PERMISSION_NAME" />
+            <result property="permissionUrl" column="PERMISSION_URL" />
+            <result property="requestMathod" column="REQUEST_MATHOD" />
+            <result property="permissionType" column="PERMISSION_TYPE" />
+            <result property="permissionState" column="PERMISSION_STATE" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        PERMISSION_ID,PERMISSION_NAME,PERMISSION_URL,REQUEST_MATHOD,
+        PERMISSION_TYPE,PERMISSION_STATE
+    </sql>
+</mapper>
